@@ -146,6 +146,19 @@ button{font:inherit;color:inherit}
 .grid h3{font-size:1.2rem;letter-spacing:0;color:var(--tf)}
 .grid a:hover h3{text-decoration:underline;text-underline-offset:.2em}
 .grid p{font-size:.9375rem;color:var(--ink);margin-top:4px;line-height:1.45}
+/* כשמספר המחלקות משאיר כרטיס אחד לבד בשורה האחרונה, הוא נפרש לכל הרוחב */
+@media (min-width:1001px){
+  .depts .grid li:last-child:nth-child(4n+1){grid-column:1/-1}
+  .depts .grid li:last-child:nth-child(4n+1) a{flex-direction:row}
+  .depts .grid li:last-child:nth-child(4n+1) .ph{flex:0 0 calc(50% - 12px);aspect-ratio:2/1}
+  .depts .grid li:last-child:nth-child(4n+1) .band{display:flex;flex-direction:column;justify-content:center;padding:28px 40px}
+  .depts .grid li:last-child:nth-child(4n+1) h3{font-size:1.9rem}
+  .depts .grid li:last-child:nth-child(4n+1) p{font-size:1.125rem}
+}
+@media (max-width:1000px){
+  .depts .grid li:last-child:nth-child(odd){grid-column:1/-1}
+  .depts .grid li:last-child:nth-child(odd) .ph{aspect-ratio:2/1}
+}
 
 /* ---------- עמוד מחלקה ---------- */
 .crumbs{font-size:.9375rem;opacity:.9;margin-bottom:14px}
@@ -288,8 +301,13 @@ button{font:inherit;color:inherit}
 
 /* צבעי מחלקה מלאים (כהים מספיק לטקסט לבן) */
 .t-pool,.d-pool{--dc:#037cab}.t-swim,.d-swim{--dc:#13808f}.t-tots,.d-tots{--dc:#cc3349}.t-dance,.d-dance{--dc:#8f5d99}
-.t-youth,.d-youth{--dc:#65478a}.t-sport,.d-sport{--dc:#103d6c}.t-music,.d-music{--dc:#3f454c}.t-culture,.d-culture{--dc:#961a2d}
-.t-library,.t-enrich,.t-together,.t-groups,.t-community,.t-cafe,.d-library,.d-enrich,.d-together,.d-groups{--dc:#336299}
+.t-youth,.d-youth{--dc:#65478a}.t-sport,.d-sport{--dc:#103d6c}.t-music,.d-music{--dc:#3f454c}.t-culture,.d-culture{--dc:#6b0f22}
+/* --on: צבע הטקסט על רקע המחלקה. לבן כברירת מחדל, כהה על הכתום הבהיר של הספרייה */
+.t-library,.d-library{--dc:#f19b3a;--on:#16202b;--dt:#b3580f;--ln:rgba(22,32,43,.3)}
+/* כרטיסים ותגיות של מחלקות אחרות בתוך עמוד הספרייה נשארים בטקסט לבן */
+.grid li,.tag{--on:#fff}.grid li.t-library,.tag.t-library{--on:#16202b}
+.t-enrich,.d-enrich{--dc:#3b7a3e}.t-together,.d-together{--dc:#b83280}
+.t-pilates,.d-pilates{--dc:#44697a}.t-groups,.d-groups{--dc:#336299}.t-community,.t-cafe{--dc:#336299}
 :root{--cy:#29abd9;--co:#e2475f;--or:#f19b3a}
 
 /* ===== כיוון צבע א: שלושת צבעי הסלוגן כהדגשות ===== */
@@ -309,16 +327,16 @@ button{font:inherit;color:inherit}
 
 /* ===== כיוון צבע ב: כל מחלקה בצבע המלא שלה ===== */
 .look-b .grid .band{background:var(--dc)}
-.look-b .grid h3,.look-b .grid p{color:#fff}
-.look-b .tag{background:var(--dc);color:#fff}
-.look-b .dept .dhero{background:var(--dc);color:#fff}
-.look-b .dept .dhero .lead,.look-b .dept .crumbs,.look-b .dept .crumbs a{color:#fff}
+.look-b .grid h3,.look-b .grid p{color:var(--on,#fff)}
+.look-b .tag{background:var(--dc);color:var(--on,#fff)}
+.look-b .dept .dhero{background:var(--dc);color:var(--on,#fff)}
+.look-b .dept .dhero .lead,.look-b .dept .crumbs,.look-b .dept .crumbs a{color:var(--on,#fff)}
 .look-b .dept .heroband{background:linear-gradient(var(--dc) 0 50%,#fff 50%)}
 .look-b .dept .what{background:var(--dc)}
-.look-b .dept .what h2,.look-b .dept .what li{color:#fff}
-.look-b .dept .what li::before{background:#fff}
-.look-b .dept .what li{border-bottom-color:rgba(255,255,255,.25)}
-.look-b .dept .btn{background:var(--dc);border-color:var(--dc)}
+.look-b .dept .what h2,.look-b .dept .what li{color:var(--on,#fff)}
+.look-b .dept .what li::before{background:var(--on,#fff)}
+.look-b .dept .what li{border-bottom-color:var(--ln,rgba(255,255,255,.25))}
+.look-b .dept .btn{background:var(--dc);border-color:var(--dc);color:var(--on,#fff)}
 .look-b .home .hero h1 span{color:var(--co)}
 
 /* ===== כיוון צבע ג: פתיחה בצילום מלא, צבע מהתמונות ===== */
@@ -368,11 +386,12 @@ button{font:inherit;color:inherit}
 
 /* עמודי מחלקה: הכותרת העליונה נבלעת בשדה הצבע של המחלקה */
 .look-b .dept .top{background:var(--dc);border-bottom:0}
-.look-b .dept .top .nav a,.look-b .dept .top .nav .tel{color:#fff}
-.look-b .dept .top .nav a:hover{border-bottom-color:#fff}
-.look-b .dept .top .menu{color:#fff;border-color:rgba(255,255,255,.8)}
+.look-b .dept .top .nav a,.look-b .dept .top .nav .tel{color:var(--on,#fff)}
+.look-b .dept .top .nav a:hover{border-bottom-color:var(--on,#fff)}
+.look-b .dept .top .menu{color:var(--on,#fff);border-color:var(--on,rgba(255,255,255,.8))}
+.look-b .dept .top :focus-visible,.look-b .dept .dhero :focus-visible{outline-color:var(--on,var(--blue))}
 .look-b .dept .brand img{height:104px}
-.look-b .dept .nav.open a{border-bottom-color:rgba(255,255,255,.3)}
+.look-b .dept .nav.open a{border-bottom-color:var(--ln,rgba(255,255,255,.3))}
 
 /* =================================================================
    מתחת לפתיחה: פס נע של כל המחלקות, בצבעי המחלקות
@@ -384,7 +403,7 @@ button{font:inherit;color:inherit}
 .marq li{flex:none}
 .marq a{display:flex;align-items:center;gap:16px;padding:0 28px;font-size:clamp(1.6rem,3vw,2.6rem);font-weight:800;letter-spacing:-.01em;color:var(--ink);text-decoration:none;white-space:nowrap;line-height:1.1}
 .marq a i{width:.42em;height:.42em;border-radius:50%;background:var(--dc,#336299);flex:none}
-.marq a:hover{color:var(--dc,var(--blue))}
+.marq a:hover{color:var(--dt,var(--dc,var(--blue)))}
 .marq:hover .marq-track,.marq:focus-within .marq-track,.marq.stopped .marq-track{animation-play-state:paused}
 @keyframes marq{from{transform:translateX(0)}to{transform:translateX(50%)}}
 .marq-pp{position:absolute;inset-inline-end:14px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);display:grid;place-items:center;cursor:pointer;z-index:2}

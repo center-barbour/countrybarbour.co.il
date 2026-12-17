@@ -43,12 +43,17 @@
   {
    "media": "i:deck-event@50% 58%",
    "caption": "אירוע קהילתי ברחבת הדק",
-   "dept": "culture"
+   "dept": "groups"
   },
   {
-   "media": "i:hiit@50% 42%",
+   "media": "i:sport-bands@50% 45%",
    "caption": "מרכז הספורט",
    "dept": "sport"
+  },
+  {
+   "media": "i:pilates-studio@50% 60%",
+   "caption": "פילאטיס מכשירים",
+   "dept": "pilates"
   },
   {
    "media": "i:library-comic@50% 45%",
@@ -196,7 +201,7 @@
    "where": "בארבור",
    "tag": "culture",
    "tagname": "תרבות",
-   "img": "dance-floor",
+   "img": "stage-actor",
    "href": "https://www.coing.co/TelAvivBarbur/292724",
    "date_iso": "2026-12-20"
   },
@@ -222,7 +227,7 @@
    "where": "ספריית בארבור",
    "tag": "library",
    "tagname": "ספרייה",
-   "img": "library-comic",
+   "img": "manga",
    "href": "https://www.coing.co/TelAvivBarbur/296170",
    "date_iso": "2026-12-22"
   },
@@ -235,7 +240,7 @@
    "where": "חדר 122",
    "tag": "tots",
    "tagname": "גיל הרך",
-   "img": "drums",
+   "img": "ballpit-child",
    "href": "https://www.coing.co/TelAvivBarbur/events",
    "date_iso": "2026-12-28"
   }
@@ -365,7 +370,7 @@
     "i:ballpit@50% 40%",
     "i:ballpit2@50% 40%",
     "i:tots@50% 70%",
-    "i:toys"
+    "i:ballpit-child@50% 60%"
    ],
    "tel": null
   },
@@ -417,7 +422,8 @@
    "hours": "youth",
    "media": [
     "i:youth@50% 60%",
-    "i:youth-lounge@50% 60%"
+    "i:youth-neon@50% 30%",
+    "i:youth-cards@50% 88%"
    ],
    "tel": null
   },
@@ -446,8 +452,34 @@
    "media": [
     "i:fitness-class@50% 40%",
     "i:gym@50% 55%",
-    "i:hiit@50% 45%",
+    "i:sport-bands@50% 45%",
     "i:sport-jump@50% 45%"
+   ],
+   "tel": null
+  },
+  {
+   "k": "pilates",
+   "name": "פילאטיס מכשירים",
+   "card": "pilates-studio2",
+   "lead": "לכל הרמות, כבר מהשיעור הראשון.",
+   "say": "סטודיו מואר ומאובזר, עם צוות הדרכה שמלווה כל תנועה. השיעורים מחולקים לפי רמות, ויש גם פילאטיס שיקומי שמותאם לפציעות ולמגבלות רפואיות.",
+   "lst": [
+    "מתחילים",
+    "רמה 1",
+    "רמה 2",
+    "פילאטיס שיקומי"
+   ],
+   "go": [
+    "https://wa.me/972522909905",
+    "פרטים והרשמה בוואטסאפ"
+   ],
+   "hours_title": "לוח השיעורים",
+   "hours_note": "השעות משתנות לפי עונה. ללוח המעודכן כתבו לנו בוואטסאפ.",
+   "media": [
+    "i:pilates-studio@50% 60%",
+    "i:pilates-group@50% 45%",
+    "i:pilates-teacher@50% 40%",
+    "i:pilates-reformers@50% 45%"
    ],
    "tel": null
   },
@@ -503,9 +535,10 @@
     "לוח המופעים"
    ],
    "media": [
-    "i:events@50% 40%",
+    "i:auditorium@50% 45%",
     "i:culture@50% 10%",
-    "i:deck-event@50% 55%"
+    "i:actor-script@50% 40%",
+    "i:audience@50% 85%"
    ],
    "tel": null
   },
@@ -585,7 +618,7 @@
   {
    "k": "groups",
    "name": "קבוצות בקהילה",
-   "card": "groups",
+   "card": "lecture-front",
    "lead": "הקהילה שנפגשת בבית.",
    "say": "קבוצות של תושבות ותושבים שיוצרות, שרות ונפגשות בבארבור.",
    "lst": [
@@ -601,8 +634,8 @@
     "איך מצטרפים"
    ],
    "media": [
-    "i:groups@50% 50%",
-    "i:pool-friends@50% 40%",
+    "i:deck-day@50% 68%",
+    "i:lecture@50% 22%",
     "i:deck-event@50% 55%"
    ],
    "tel": null

@@ -6,7 +6,9 @@ import json, datetime
 H = pathlib.Path(__file__).resolve().parent.parent          # שורש המאגר: לשם נכתבים קובצי האתר
 S = json.loads((H / 'content' / 'site.json').read_text(encoding='utf-8'))
 BADGE = {'culture':(239,162),'dance':(233,169),'music':(222,139),'pool':(187,166),
-         'sport':(196,148),'swim':(240,156),'tots':(213,151),'youth':(222,161)}
+         'sport':(196,148),'swim':(240,156),'tots':(213,151),'youth':(222,161),
+         'pilates':(434,446)}
+BADGE_PNG = {'pilates'}   # סמלים שיש להם רק קובץ PNG
 CONTACT = S['contact']
 DEPTS = S['depts']
 D = {d['k']: d for d in DEPTS}
@@ -136,7 +138,7 @@ def footer():
       </div>
     </div>
     <div class="base">
-      <p>האתר נבנה לפי התקן הישראלי 5568 ברמה AA. <a href="accessibility.html">הצהרת נגישות</a>. צילומים: דין אהרוני רולנד, וסרטון התדמית של בארבור.</p>
+      <p>האתר נבנה לפי התקן הישראלי 5568 ברמה AA. <a href="accessibility.html">הצהרת נגישות</a>. צילומים: דין אהרוני רולנד ואחרים, וסרטון התדמית של בארבור.</p>
       {'<p><span class="proto-note">אב טיפוס</span></p>' if META.get('prototype_label') else ''}
     </div>
   </div>
@@ -204,7 +206,7 @@ for i, d in enumerate(DEPTS):
     side = ''
     if k in BADGE:
         w, h = BADGE[k]
-        side += f'<img class="badge" src="logo/badge-{k}.svg" alt="{e(d["name"])}" width="{w}" height="{h}">'
+        side += f'<img class="badge" src="logo/badge-{k}.{"png" if k in BADGE_PNG else "svg"}" alt="{e(d["name"])}" width="{w}" height="{h}">'
     if d.get('go'):
         href, txt = d['go']
         ext = href.startswith('http')
@@ -212,7 +214,7 @@ for i, d in enumerate(DEPTS):
     if d.get('hours'):
         side += f'<div class="hours">{hours_dl(d["hours"]).replace("<h3>", "<h2>").replace("</h3>", "</h2>")}</div>'
     if d.get('hours_note'):
-        side += f'<h2>שעות פתיחה</h2><p class="note">{e(d["hours_note"])}</p>'
+        side += f'<h2>{e(d.get("hours_title", "שעות פתיחה"))}</h2><p class="note">{e(d["hours_note"])}</p>'
     reach = ''
     if d.get('tel'):
         num, num_i, lab = d['tel']
