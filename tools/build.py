@@ -224,7 +224,9 @@ for i, d in enumerate(DEPTS):
     side += f'<h2>יש שאלה?</h2><ul class="reach">{reach}</ul>'
     lis = ''.join(f'<li>{e(x)}</li>' for x in d['lst'])
     ev = [w for w in UPCOMING if w['tag'] == k][:4]
-    evs = week(ev, title=f'בקרוב ב{d["name"]}', sub='אירועים קרובים', sid='dweek', cls='week devents') if ev else ''
+    # "ב" + שם המחלקה: ה' הידיעה נבלעת (הספרייה → בספרייה)
+    bname = 'ב' + (d['name'][1:] if d['name'].startswith('ה') else d['name'])
+    evs = week(ev, title=f'בקרוב {bname}', sub='אירועים קרובים', sid='dweek', cls='week devents') if ev else ''
     others = [DEPTS[(i + j) % len(DEPTS)] for j in (1, 2, 3)]
     body = f'''<section class="field hero dhero" aria-labelledby="h1">
   <div class="wrap">
