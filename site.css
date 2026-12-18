@@ -302,12 +302,14 @@ button{font:inherit;color:inherit}
 /* צבעי מחלקה מלאים (כהים מספיק לטקסט לבן) */
 .t-pool,.d-pool{--dc:#037cab}.t-swim,.d-swim{--dc:#13808f}.t-tots,.d-tots{--dc:#cc3349}.t-dance,.d-dance{--dc:#8f5d99}
 .t-youth,.d-youth{--dc:#65478a}.t-sport,.d-sport{--dc:#103d6c}.t-music,.d-music{--dc:#3f454c}.t-culture,.d-culture{--dc:#6b0f22}
-/* --on: צבע הטקסט על רקע המחלקה. לבן כברירת מחדל, כהה על הכתום הבהיר של הספרייה */
-.t-library,.d-library{--dc:#f19b3a;--on:#16202b;--dt:#b3580f;--ln:rgba(22,32,43,.3)}
-/* כרטיסים ותגיות של מחלקות אחרות בתוך עמוד הספרייה נשארים בטקסט לבן */
-.grid li,.tag{--on:#fff}.grid li.t-library,.tag.t-library{--on:#16202b}
+/* --on: צבע הטקסט על רקע המחלקה. לבן כברירת מחדל, כהה על הצהוב הבהיר של הספרייה */
+/* מחלקות בלי לוגו (18.12.2026): קבוצות בקהילה ותגיות הקהילה בכתום של המילה "קהילה" בלוגו, הספרייה בצהוב מספר המותג של העירייה. בשתיהן טקסט כהה */
+.t-library,.d-library{--dc:#ffcc32;--on:#16202b;--dt:#946f00;--ln:rgba(22,32,43,.3)}
+.t-groups,.d-groups,.t-community,.t-cafe{--on:#16202b;--dt:#b3580f;--ln:rgba(22,32,43,.3)}
+/* כרטיסים ותגיות של מחלקות אחרות בתוך עמודי הספרייה והקהילה נשארים בטקסט לבן */
+.grid li,.tag{--on:#fff}.grid li.t-library,.tag.t-library,.grid li.t-groups,.tag.t-groups,.tag.t-community,.tag.t-cafe{--on:#16202b}
 .t-enrich,.d-enrich{--dc:#3b7a3e}.t-together,.d-together{--dc:#b83280}
-.t-pilates,.d-pilates{--dc:#44697a}.t-groups,.d-groups{--dc:#336299}.t-community,.t-cafe{--dc:#336299}
+.t-pilates,.d-pilates{--dc:#44697a}.t-groups,.d-groups{--dc:#f19b3a}.t-community,.t-cafe{--dc:#f19b3a}
 :root{--cy:#29abd9;--co:#e2475f;--or:#f19b3a}
 
 /* ===== כיוון צבע א: שלושת צבעי הסלוגן כהדגשות ===== */
