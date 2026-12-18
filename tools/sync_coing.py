@@ -69,7 +69,7 @@ IMAGES = {
     'pilates': ['pilates-studio', 'pilates-group', 'pilates-teacher'],
     'music': ['piano', 'guitar', 'guitar-boy'],
     'dance': ['dance', 'dance-white', 'dance-pink2'],
-    'swim': ['swim-coach', 'swim-laugh', 'swim-cap'],
+    'swim': ['swim-coach', 'swim-smile', 'swim-cap'],
     'pool': ['pool', 'pool-kids'],
     'enrich': ['enrich', 'dog-class', 'study'],
 }
