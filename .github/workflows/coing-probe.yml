@@ -9,8 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pip install playwright && python -m playwright install --with-deps chromium
-      - run: python3 tools/coing_probe.py
+      - run: mkdir -p probe && (python3 tools/sync_coing.py --dry-run; echo "exit=$?") > probe/sync.txt 2>&1; cat probe/sync.txt
       - run: |
           git config user.name "barbur-bot"; git config user.email "bot@countrybarbour.co.il"
-          git add probe; git commit -m "תוצאות בדיקת קוינג" && git push origin HEAD:coing-probe
+          git add probe; git commit -m "תוצאות בדיקת סנכרון" && git push origin HEAD:coing-probe
