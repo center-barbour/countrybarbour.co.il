@@ -72,7 +72,7 @@ def card(w):
   <div class="tx"><span class="tag {tagcls(w['tag'])}">{e(w['tagname'])}</span>
     <p class="when"><span class="d">{e(w['day'])} {e(w['date'])}</span><span class="t">{ltr(w['time'])}</span></p>
     <h3>{e(w['title'])}</h3>
-    <p class="who">{e(w['who'])} · {e(w['where'])}</p>
+    <p class="who">{e(' · '.join(x for x in (w.get('who', ''), w.get('where', '')) if x))}</p>
   </div></a></li>'''
 
 def week(items, title='השבוע בבארבור', sub='ומה שמחכה בשבועות הקרובים', sid='week', cls='week'):

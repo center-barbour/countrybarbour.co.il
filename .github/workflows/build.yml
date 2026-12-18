@@ -1,15 +1,15 @@
-# בונה ומפרסם את האתר בכל שינוי במאגר, וגם פעם ביום
-# (כדי שאירועים שעברו ייעלמו מ"השבוע בבארבור" מעצמם).
+# בונה ומפרסם את האתר בכל שינוי במאגר, וגם כל שעתיים.
+# בכל ריצה: סנכרון האירועים מקוינג (tools/sync_coing.py), ואירועים שעברו יורדים מ"השבוע בבארבור".
 # לפני הפרסום רצה בדיקת נעילת העיצוב (DESIGN-LOCK.md): אם היא נכשלת, שום דבר לא עולה לאוויר.
 name: בניית האתר
 on:
   push:
     branches: [main]
   schedule:
-    - cron: '10 0 * * *'
+    - cron: '10 */2 * * *'
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write   # כדי לשמור במאגר את האירועים שהסנכרון הביא
   pages: write
   id-token: write
 concurrency:
@@ -20,6 +20,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: סנכרון אירועים מקוינג
+        id: sync
+        continue-on-error: true   # תקלה בקוינג לא עוצרת את בניית האתר
+        run: python3 tools/sync_coing.py
+      - name: שמירת האירועים החדשים במאגר
+        if: steps.sync.outputs.changed == 'true'
+        continue-on-error: true
+        env:
+          MSG: ${{ steps.sync.outputs.message }}
+        run: |
+          git config user.name "סנכרון קוינג"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/site.json
+          git commit -m "$MSG"
+          git pull --rebase origin main || { git rebase --abort; exit 1; }
+          git push origin HEAD:main
       - name: בדיקת נעילת העיצוב
         run: python3 tools/check_design.py
       - name: בנייה
