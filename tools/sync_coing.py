@@ -79,12 +79,15 @@ PLACES = [(r'אודיטוריום', 'האודיטוריום'), (r'ספריית �
 ID_RE = re.compile(r'/TelAvivBarbur/(\d+)')
 
 
+try:
+    from zoneinfo import ZoneInfo
+    IL = ZoneInfo('Asia/Jerusalem')
+except Exception:
+    IL = datetime.timezone(datetime.timedelta(hours=2))
+
+
 def today():
-    try:
-        from zoneinfo import ZoneInfo
-        return datetime.datetime.now(ZoneInfo('Asia/Jerusalem')).date()
-    except Exception:
-        return (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=2)).date()
+    return datetime.datetime.now(IL).date()
 
 
 # ---------- קריאה מקוינג ----------
@@ -139,12 +142,18 @@ def parse(pages):
             if not key or key in seen:
                 continue
             seen.add(key)
-            dates = text(grab(r'class="activity-date[^"]*"[^>]*>(.*?)</div>', it))
-            ds = re.findall(r'(\d{1,2})/(\d{1,2})/(\d{4})', dates)
-            if not ds:
+            # מועדי ההתחלה והסיום כחותמות זמן. הטקסט שבעמוד מוצג לפעמים בשעון אחר (UTC),
+            # אז התאריך והשעה מחושבים מהחותמות, בשעון ישראל.
+            t0, t1 = grab(r'data-date="(\d+)"', it), grab(r'data-ends="(\d+)"', it)
+            if not t0:
                 continue
-            start = datetime.date(int(ds[0][2]), int(ds[0][1]), int(ds[0][0]))
-            end = datetime.date(int(ds[-1][2]), int(ds[-1][1]), int(ds[-1][0]))
+            s_dt = datetime.datetime.fromtimestamp(int(t0), IL)
+            e_dt = datetime.datetime.fromtimestamp(int(t1), IL) if t1 else s_dt
+            start, end = s_dt.date(), e_dt.date()
+            if start == end and e_dt > s_dt:
+                when = f'{s_dt:%H:%M}–{e_dt:%H:%M}'
+            else:
+                when = f'{s_dt:%H:%M}'
             try:
                 tags = [t for t in json.loads(html.unescape(grab(r"data-tags='([^']*)'", it)) or '[]') if not t.startswith('_')]
             except ValueError:
@@ -153,7 +162,7 @@ def parse(pages):
                 'id': key,
                 'title': text(grab(r'class="activity-name[^"]*"[^>]*>(.*?)</div>', it)),
                 'desc': text(grab(r'<details class="description"[^>]*>(.*?)</details>', it)),
-                'time': text(grab(r'class="activity-time[^"]*"[^>]*>(.*?)</div>', it)),
+                'time': when,
                 'price': text(grab(r'class="activity-price[^"]*"[^>]*>(.*?)</div>', it)),
                 'start': start, 'end': end, 'tags': tags,
             })
