@@ -1,0 +1,16 @@
+name: בדיקת קוינג (זמנית)
+on:
+  push:
+    branches: [coing-probe]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: python3 tools/coing_probe.py
+      - run: |
+          git config user.name "barbur-bot"; git config user.email "bot@countrybarbour.co.il"
+          git add probe; git commit -m "תוצאות בדיקת קוינג" && git push origin HEAD:coing-probe
