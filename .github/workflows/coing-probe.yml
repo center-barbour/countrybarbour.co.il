@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir -p probe && (python3 tools/sync_coing.py --dry-run; echo "exit=$?") > probe/sync.txt 2>&1; cat probe/sync.txt
+      - run: mkdir -p probe && (python3 tools/sync_coing.py; echo "exit=$?") > probe/sync.txt 2>&1; git diff content/site.json > probe/diff.txt; python3 -c "import sys;sys.path.insert(0,'tools');import sync_coing as s,json;e=s.parse(s.fetch_pages());print(json.dumps([{**x,'start':str(x['start']),'end':str(x['end'])} for x in e],ensure_ascii=False,indent=1))" > probe/events.json; git checkout content/site.json
       - run: |
           git config user.name "barbur-bot"; git config user.email "bot@countrybarbour.co.il"
           git add probe; git commit -m "תוצאות בדיקת סנכרון" && git push origin HEAD:coing-probe
