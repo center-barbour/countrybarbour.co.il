@@ -201,7 +201,7 @@
    "where": "בארבור",
    "tag": "culture",
    "tagname": "תרבות",
-   "img": "stage-actor",
+   "img": "paulo-moura",
    "href": "https://www.coing.co/TelAvivBarbur/292724",
    "date_iso": "2026-12-20"
   },
@@ -214,7 +214,7 @@
    "where": "בארבור",
    "tag": "tots",
    "tagname": "גיל הרך",
-   "img": "tots",
+   "img": "tots-theater",
    "href": "https://www.coing.co/TelAvivBarbur/293916",
    "date_iso": "2026-12-22"
   },
@@ -227,7 +227,7 @@
    "where": "ספריית בארבור",
    "tag": "library",
    "tagname": "ספרייה",
-   "img": "manga",
+   "img": "manga-workshop",
    "href": "https://www.coing.co/TelAvivBarbur/296170",
    "date_iso": "2026-12-22"
   },
@@ -238,9 +238,9 @@
    "title": "תתעוררי: מבית תאטרון נשים בקהילה",
    "who": "כמה מועדים, עד 26.12",
    "where": "בארבור",
-   "tag": "groups",
-   "tagname": "קהילה",
-   "img": "auditorium",
+   "tag": "culture",
+   "tagname": "תרבות",
+   "img": "tatoreri",
    "href": "https://www.coing.co/TelAvivBarbur/298269",
    "date_iso": "2026-12-22",
    "src": "coing"
@@ -262,12 +262,12 @@
    "day": "ב׳",
    "date": "28.12",
    "time": "19:00–20:30",
-   "title": "חפלה יוונית עם להקת בוזקאלה",
+   "title": "מופע יווני עם להקת בוזקאלה",
    "who": "מועדון הנשים מציג · מבוגרים",
    "where": "האודיטוריום",
-   "tag": "groups",
-   "tagname": "קהילה",
-   "img": "auditorium",
+   "tag": "culture",
+   "tagname": "תרבות",
+   "img": "greek-show",
    "href": "https://www.coing.co/TelAvivBarbur/203144",
    "date_iso": "2026-12-28"
   }

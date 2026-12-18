@@ -116,9 +116,14 @@ function listField(lbl,obj,key){
 function imageField(lbl,obj,key,stripPos){
   var id='f'+Math.random().toString(36).slice(2,8);
   var cur=String(obj[key]||'').replace(/^[iv]:/,'').split('@')[0];
-  var sel=h('select',{id:id});MEDIA.forEach(function(n){var o=h('option',{value:n,text:n});if(n===cur)o.selected=true;sel.appendChild(o);});
-  var img=h('img',{class:'thumb',alt:'',src:'../m/'+cur+'.jpg'});
-  sel.onchange=function(){obj[key]=(stripPos?'':'i:')+sel.value;img.src='../m/'+sel.value+'.jpg';touch();};
+  var sel=h('select',{id:id});
+  // תמונה שהסנכרון הביא מקוינג היא כתובת מלאה: מופיעה כאפשרות ראשונה, ואפשר להחליף אותה בתמונה מהאתר
+  var ext=/^https:\/\//.test(cur);
+  if(ext){var oe=h('option',{value:cur,text:'התמונה של האירוע בקוינג'});oe.selected=true;sel.appendChild(oe);}
+  MEDIA.forEach(function(n){var o=h('option',{value:n,text:n});if(n===cur)o.selected=true;sel.appendChild(o);});
+  var src=function(v){return /^https:\/\//.test(v)?v:'../m/'+v+'.jpg';};
+  var img=h('img',{class:'thumb',alt:'',src:src(cur)});
+  sel.onchange=function(){obj[key]=(stripPos?'':'i:')+sel.value;img.src=src(sel.value);touch();};
   var up=h('input',{type:'file',accept:'image/*'});
   up.onchange=function(){var f=up.files[0];if(!f)return;uploadImage(f).then(function(name){MEDIA.push(name);MEDIA.sort();var o=h('option',{value:name,text:name});sel.appendChild(o);sel.value=name;sel.onchange();});};
   return h('div',{},[h('label',{for:id,text:lbl}),sel,img,h('label',{text:'או להעלות תמונה חדשה'}),up]);

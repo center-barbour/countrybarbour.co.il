@@ -4,7 +4,9 @@
 רץ אוטומטית בזרימת הבנייה (.github/workflows/build.yml), כל כמה שעות ובכל שמירה.
 
 הכללים:
-- אירוע חדש בקוינג שמתחיל היום או אחר כך נוסף לאתר, עם מחלקה ותמונה שנבחרות לפי השם.
+- אירוע חדש בקוינג שמתחיל היום או אחר כך נוסף לאתר, עם מחלקה שנבחרת לפי השם.
+- התמונה: התמונה של האירוע עצמו בקוינג, אם יש וגודלה מספיק לכרטיס. רק אם אין, תמונה מהמאגר של האתר.
+  אירוע שנוסף קודם עם תמונה מהמאגר מקבל את התמונה שלו מקוינג בריצה הבאה.
 - אירוע שכבר קיים באתר (לפי מספר האירוע בקוינג): מתעדכנים רק התאריך והשעה. כותרת, מחלקה,
   תמונה ושאר הפרטים שנערכו בדשבורד לא נדרסים.
 - אירוע עתידי שירד מקוינג יורד גם מהאתר.
@@ -188,6 +190,8 @@ def dept_of(ev):
     title = ev['title']
     for k, words in TITLE_RULES:
         if any(w in title for w in words):
+            if k == 'groups' and STAGE_WORDS.search(title + ' ' + ev['desc'][:200]):
+                return 'culture'          # מופע או הצגה של קבוצה מהקהילה הם תרבות (דניאל, 18.12.2026)
             return k
     m = re.search(r'גיל(?:אי|י)\s*(\d+)\s*[-–]\s*(\d+)', ev['title'] + ' ' + ev['desc'])
     if m and int(m.group(2)) <= 6:
@@ -208,6 +212,58 @@ def image_for(k, key, ev=None):
         opts = STAGE_IMAGES      # אירוע על הבמה: תמונה של האולם
     opts = [x for x in opts if (MEDIA / f'{x}.jpg').exists()] or ['auditorium']
     return opts[int(key) % len(opts)]
+
+
+# ---------- התמונה של האירוע בקוינג ----------
+
+OG_RE = re.compile(r'<meta[^>]+property="og:image"[^>]+content="([^"]+)"|<meta[^>]+content="([^"]+)"[^>]+property="og:image"')
+MIN_W, MIN_H = 480, 240        # תמונה קטנה מזה תיראה מטושטשת בכרטיס, ואז נשארים עם תמונה מהמאגר
+STOCK = {x for xs in IMAGES.values() for x in xs} | set(STAGE_IMAGES)
+UA = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36',
+      'Accept-Language': 'he-IL,he;q=0.9', 'Referer': EVENTS_PAGE}
+
+
+def img_size(b):
+    """רוחב וגובה של JPEG או PNG מתוך תחילת הקובץ, בלי ספריות."""
+    if b[:8] == b'\x89PNG\r\n\x1a\n' and len(b) >= 24:
+        return int.from_bytes(b[16:20], 'big'), int.from_bytes(b[20:24], 'big')
+    if b[:2] != b'\xff\xd8':
+        return None
+    i = 2
+    while i + 9 < len(b):
+        if b[i] != 0xFF:
+            i += 1
+            continue
+        mk = b[i + 1]
+        if mk in (0xD8, 0x01) or 0xD0 <= mk <= 0xD7:
+            i += 2
+            continue
+        ln = int.from_bytes(b[i + 2:i + 4], 'big')
+        if mk in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+            return int.from_bytes(b[i + 7:i + 9], 'big'), int.from_bytes(b[i + 5:i + 7], 'big')
+        i += 2 + ln
+    return None
+
+
+def coing_image(key):
+    """כתובת התמונה של האירוע בקוינג, או '' אם אין תמונה מתאימה. אף פעם לא זורק שגיאה."""
+    try:
+        with urllib.request.urlopen(urllib.request.Request(EVENT_URL.format(key), headers=UA), timeout=30) as r:
+            page = r.read(400000).decode('utf-8', 'replace')
+        m = OG_RE.search(page)
+        if not m:
+            return ''
+        url = html.unescape(m.group(1) or m.group(2)).strip()
+        if not url.startswith('https://') or '"' in url or "'" in url:
+            return ''
+        with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
+            head = r.read(262144)
+        size = img_size(head)
+        if not size or size[0] < MIN_W or size[1] < MIN_H:
+            return ''
+        return url
+    except Exception:
+        return ''
 
 
 def who_of(ev):
@@ -237,18 +293,23 @@ def schedule(ev):
             'date_iso': d.isoformat()}
 
 
-def new_card(ev):
+def new_card(ev, online=True):
     k = dept_of(ev)
     sch = schedule(ev)
-    return {'day': sch['day'], 'date': sch['date'], 'time': sch['time'],
+    card = {'day': sch['day'], 'date': sch['date'], 'time': sch['time'],
             'title': clean_title(ev['title']), 'who': who_of(ev), 'where': where_of(ev),
             'tag': k, 'tagname': TAGNAME[k], 'img': image_for(k, ev['id'], ev),
             'href': EVENT_URL.format(ev['id']), 'date_iso': sch['date_iso'], 'src': 'coing'}
+    url = coing_image(ev['id']) if online else ''
+    if url:
+        card['img_fb'] = card['img']      # אם התמונה בקוינג תיעלם, האתר יציג את זו
+        card['img'] = url
+    return card
 
 
 # ---------- מיזוג ----------
 
-def merge(S, events, now):
+def merge(S, events, now, online=True):
     week = S['week']
     by_id = {}
     for w in week:
@@ -258,13 +319,14 @@ def merge(S, events, now):
     live = {ev['id']: ev for ev in events}
     iso_now = now.isoformat()
     added, updated, removed = [], [], []
+    fetched = [0]                         # כמה עמודי אירוע נקראו בריצה הזו, כדי לא להעמיס על קוינג
 
     for ev in events:
         if ev['start'] < now:
             continue                      # סדרה שכבר התחילה: לא מציגים
         w = by_id.get(ev['id'])
         if w is None:
-            c = new_card(ev)
+            c = new_card(ev, online)
             week.append(c)
             added.append(c['title'])
             continue
@@ -272,6 +334,14 @@ def merge(S, events, now):
         if any(w.get(k) != v for k, v in sch.items()):
             w.update(sch)
             updated.append(w['title'])
+        # כרטיס שהסנכרון הוסיף עם תמונה מהמאגר, ואף אחד לא החליף לו תמונה: מנסים את התמונה שלו בקוינג
+        if online and fetched[0] < 8 and w.get('src') == 'coing' and w.get('img') in STOCK and 'img_fb' not in w:
+            fetched[0] += 1
+            url = coing_image(ev['id'])
+            if url:
+                w['img_fb'] = w['img']
+                w['img'] = url
+                updated.append(w['title'] + ' (תמונה מקוינג)')
 
     gone = [w for i, w in by_id.items() if i not in live and w.get('date_iso', '') >= iso_now]
     linked_future = [w for i, w in by_id.items() if w.get('date_iso', '') >= iso_now]
@@ -309,7 +379,7 @@ def main():
 
     raw = CONTENT.read_text(encoding='utf-8')
     S = json.loads(raw)
-    added, updated, removed, pruned = merge(S, events, now)
+    added, updated, removed, pruned = merge(S, events, now, online='--from-dir' not in args)
     out = json.dumps(S, ensure_ascii=False, indent=1) + ('\n' if raw.endswith('\n') else '')
     changed = out != raw
 

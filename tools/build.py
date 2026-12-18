@@ -66,9 +66,17 @@ def marquee():
 
 def tagcls(k): return f't-{k}'
 
+def card_img(w):
+    # תמונה שהסנכרון הביא מקוינג היא כתובת מלאה. אם היא לא נטענת, מוצגת התמונה החלופית מהמאגר
+    i = w['img']
+    if i.startswith('https://'):
+        fb = e(w.get('img_fb') or 'auditorium')
+        return f'src="{e(i)}" onerror="this.onerror=null;this.src=&#39;m/{fb}.jpg&#39;"'
+    return f'src="m/{i}.jpg"'
+
 def card(w):
     return f'''<li class="card"><a href="{e(w['href'])}">
-  <div class="ph"><img src="m/{w['img']}.jpg" alt="" loading="lazy" decoding="async" width="400" height="300"></div>
+  <div class="ph"><img {card_img(w)} alt="" loading="lazy" decoding="async" width="400" height="300"></div>
   <div class="tx"><span class="tag {tagcls(w['tag'])}">{e(w['tagname'])}</span>
     <p class="when"><span class="d">{e(w['day'])} {e(w['date'])}</span><span class="t">{ltr(w['time'])}</span></p>
     <h3>{e(w['title'])}</h3>
