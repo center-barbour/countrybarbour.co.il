@@ -6,9 +6,9 @@ import json, datetime
 H = pathlib.Path(__file__).resolve().parent.parent          # שורש המאגר: לשם נכתבים קובצי האתר
 S = json.loads((H / 'content' / 'site.json').read_text(encoding='utf-8'))
 BADGE = {'culture':(239,162),'dance':(233,169),'music':(222,139),'pool':(187,166),
-         'sport':(196,148),'swim':(240,156),'tots':(213,151),'youth':(222,161),
+         'sport':(196,148),'swim':(400,466),'tots':(213,151),'youth':(222,161),
          'pilates':(434,446)}
-BADGE_PNG = {'pilates'}   # סמלים שיש להם רק קובץ PNG
+BADGE_PNG = {'pilates', 'swim'}   # סמלים שיש להם רק קובץ PNG
 CONTACT = S['contact']
 DEPTS = S['depts']
 D = {d['k']: d for d in DEPTS}
