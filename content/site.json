@@ -208,19 +208,6 @@
   {
    "day": "ג׳",
    "date": "22.12",
-   "time": "17:00",
-   "title": "סדנת תיאטרון לגיל הרך",
-   "who": "גילאי 3–5 · ימי שלישי",
-   "where": "בארבור",
-   "tag": "tots",
-   "tagname": "גיל הרך",
-   "img": "tots",
-   "href": "https://www.coing.co/TelAvivBarbur/293916",
-   "date_iso": "2026-12-22"
-  },
-  {
-   "day": "ג׳",
-   "date": "22.12",
    "time": "17:00–17:45",
    "title": "סדנת מנגה עם גיא לנמן",
    "who": "גילאי 11 ומעלה",
@@ -270,6 +257,20 @@
    "img": "greek-show",
    "href": "https://www.coing.co/TelAvivBarbur/203144",
    "date_iso": "2026-12-28"
+  },
+  {
+   "day": "ב׳",
+   "date": "8.2",
+   "time": "20:30–21:50",
+   "title": "צימר: הצגת אימה קומית",
+   "who": "",
+   "where": "האודיטוריום",
+   "tag": "culture",
+   "tagname": "תרבות",
+   "img": "audience",
+   "href": "https://www.coing.co/TelAvivBarbur/299094",
+   "date_iso": "2027-02-08",
+   "src": "coing"
   }
  ],
  "hours": {
