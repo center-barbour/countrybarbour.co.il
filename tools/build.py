@@ -350,3 +350,26 @@ nf = """<section class="field hero a11y-hero" aria-labelledby="h1">
   </div>
 </div>"""
 page('404.html', 'העמוד לא נמצא · קאנטרי קהילתי בארבור', nf, bcls='page a11y-page', base=True)
+
+# =========================== עמוד בקשת עדכון לצוות (update.html) ===========================
+# עמוד פנימי, בלי קישור מהאתר. התבנית והקוד: tools/updates/. נבנה רק כשיש כתובת קליטה בקובץ התוכן (updates.endpoint).
+# תצוגה מקומית בלי שליחה אמיתית: UPDATE_DEMO=1 python3 tools/build.py
+import os
+UPD = S.get('updates', {})
+DEMO = os.environ.get('UPDATE_DEMO') == '1'
+if UPD.get('endpoint') or DEMO:
+    def in_dept(n):
+        return n if n.startswith('ביחד') else 'ב' + (n[1:] if n.startswith('ה') else n)   # "מה חדש ביחד בבארבור?"
+    udepts = {}
+    for d in DEPTS:
+        img = next(x for x in d['media'] if x.startswith('i:'))[2:]
+        src, _, pos = img.partition('@')
+        udepts[d['k']] = {'name': d['name'], 'b': in_dept(d['name']), 'img': src, 'pos': pos}
+    udepts['general'] = {'name': 'כללי', 'b': 'בבארבור', 'img': 'deck-event', 'pos': '70% 50%'}
+    picks = ''.join(f'<label class="{"u-t-general" if k == "general" else "t-" + k}"><input type="radio" name="dept" value="{k}"><span><i></i>{e(v["name"])}</span></label>'
+                    for k, v in udepts.items())
+    cfg = json.dumps({'endpoint': UPD.get('endpoint', ''), 'demo': DEMO, 'mail': C['mail'], 'depts': udepts}, ensure_ascii=False).replace('</', '<\\/')
+    T = H / 'tools' / 'updates'
+    js = (T / 'page.js').read_text(encoding='utf-8').replace('{{CFG}}', cfg)
+    doc = (T / 'page.html').read_text(encoding='utf-8').replace('{{PICKS}}', picks).replace('{{MAIL}}', e(C['mail'])).replace('{{JS}}', js)
+    (H / 'update.html').write_text(doc, encoding='utf-8')
