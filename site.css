@@ -458,3 +458,101 @@ button{font:inherit;color:inherit}
   .look-c .home .hero{top:160px}
 }
 .foot .base a{text-decoration:underline}
+
+/* =================================================================
+   עמוד מחלקה מורחב: חלקים נוספים למחלקה שיש לה sections בקובץ התוכן.
+   כל הכללים מתחילים ב-x- ולכן לא משפיעים על עמודים אחרים. אותה שפה: קו שחור מתחת לכותרת,
+   Heebo עבה, פינות ישרות, וצבע המחלקה (--dc) כשדה מלא במקום אחד בלבד.
+   ================================================================= */
+.look-b .dept .btn.x-line{background:#fff;color:var(--dc)}
+.look-b .dept .btn.x-line:hover{background:var(--soft)}
+.dept .what a{color:inherit;text-decoration-thickness:1px;text-decoration-color:rgba(255,255,255,.55)}
+.dept .what a:hover{text-decoration-color:currentColor}
+.dept .what a:focus-visible{outline-color:var(--on,#fff)}
+.x-sec{padding:0 0 88px}
+.x-sec p{max-width:38em}
+.x-sec .sec-head p{color:var(--muted)}
+.x-sec h3{font-size:1.35rem;line-height:1.2;letter-spacing:0}
+
+/* מסלולים: שם ותיאור מימין, לוח שעות משמאל */
+.x-track{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);column-gap:56px;padding:34px 0 38px;border-bottom:1px solid var(--line)}
+.x-track:first-of-type{padding-top:8px}
+.x-track h3{font-size:1.75rem;letter-spacing:-.01em}
+.x-ages{color:var(--dc);font-weight:700;margin:6px 0 12px}
+.x-tt{width:100%;border-collapse:collapse;align-self:start;font-size:1.0625rem}
+.x-tt th,.x-tt td{text-align:start;vertical-align:baseline;padding:8px 0;padding-inline-end:18px;border-bottom:1px solid var(--line)}
+.x-tt tr>:last-child{padding-inline-end:0}
+.x-tt tbody tr:last-child>*{border-bottom:0}
+.x-tt thead th{font-size:.9375rem;font-weight:500;color:var(--muted);padding-top:0;border-bottom-color:var(--ink)}
+.x-tt tbody th{font-weight:700;width:9.5em}
+.x-tt .h{width:8.5em;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.x-ask{display:flex;align-items:center;justify-content:space-between;gap:20px 40px;background:var(--soft);padding:30px 34px;margin-top:40px}
+.x-ask h3{font-size:1.6rem;margin-bottom:8px}
+.x-ask .btn{flex:none}
+
+/* טקסט לצד צילום */
+.x-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:start}
+.x-txt>p+p{margin-top:14px}
+.x-txt .x-tt{margin-top:26px}
+.x-ph{overflow:hidden;background:var(--soft)}
+.x-ph img{width:100%;height:100%;object-fit:cover}
+.x-two .x-ph{aspect-ratio:3/2}
+.x-price{margin-top:26px!important;font-size:1.125rem}
+.x-price strong{display:block;font-size:clamp(2.6rem,4.6vw,3.6rem);font-weight:800;line-height:1;letter-spacing:-.02em;color:var(--dc)}
+.x-cta{margin-top:26px!important}
+
+/* השדה המלא: צבע המחלקה לכל הרוחב, הצילום ממלא חצי מסך */
+.x-full{position:relative;background:var(--dc);color:var(--on,#fff);padding:72px 0;margin-bottom:88px}
+.x-full .sec-head{border-bottom-color:var(--on,#fff)}
+.x-full .sec-head p{color:inherit;font-size:1.125rem}
+.x-full .x-txt{width:calc(50% - 40px)}
+.x-full .x-ph{position:absolute;inset-block:0;inset-inline-end:0;width:50%}
+.x-points{margin-top:28px}
+.x-points li{padding:18px 0;border-top:1px solid var(--line)}
+.x-txt>.x-points:first-child{margin-top:0}
+.x-txt>.x-points:first-child li:first-child{border-top:0;padding-top:0}
+.x-full .x-points li{border-top-color:var(--ln,rgba(255,255,255,.35))}
+.x-points p{margin-top:6px}
+.look-b .dept .x-full .btn{background:#fff;border-color:#fff;color:var(--dc)}
+.look-b .dept .x-full .btn:hover{background:var(--soft)}
+.x-full :focus-visible{outline-color:var(--on,#fff)}
+
+/* טורים קצרים: מחנות, צוות */
+.x-lead{font-size:clamp(1.15rem,1.6vw,1.35rem);line-height:1.55}
+.x-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 40px}
+.x-cols h3{margin-bottom:8px}
+
+/* שאלות ופרטי קשר */
+.x-faq,.x-talk dl{margin:0}
+.x-faq>div{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);column-gap:56px;padding:16px 0;border-bottom:1px solid var(--line)}
+.x-faq>div:first-child{padding-top:0}
+.x-faq dt{font-weight:700}
+.x-faq dd,.x-talk dd{margin:0}
+.x-talk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:start}
+.x-talk dl>div{display:grid;grid-template-columns:11.5em 1fr;gap:4px 16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.x-talk dl>div:first-child{padding-top:0}
+.x-talk dt{font-weight:700}
+.x-insta h3{font-size:1.6rem;margin-bottom:8px}
+
+@media (max-width:1000px){
+  .x-track,.x-two,.x-talk{grid-template-columns:1fr;gap:24px}
+  .x-two .x-ph{order:-1;aspect-ratio:16/9}
+  .x-full{padding:0 0 52px}
+  .x-full .x-ph{position:static;width:auto;aspect-ratio:16/9;margin-bottom:40px}
+  .x-full .x-txt{width:auto}
+  .x-cols{grid-template-columns:1fr 1fr;gap:32px}
+}
+@media (max-width:760px){
+  .x-sec{padding-bottom:56px}
+  .x-full{padding-bottom:44px;margin-bottom:56px}
+  .x-track{padding:26px 0 28px;gap:18px}
+  .x-track h3{font-size:1.5rem}
+  .x-tt{font-size:1rem}
+  .x-tt th,.x-tt td{padding-inline-end:12px}
+  .x-tt tbody th{width:5.6em}
+  .x-tt .h{width:6.9em}
+  .x-ask{flex-direction:column;align-items:flex-start;padding:24px 20px;margin-top:28px}
+  .x-two .x-ph,.x-full .x-ph{aspect-ratio:3/2}
+  .x-cols{grid-template-columns:1fr;gap:26px}
+  .x-faq>div,.x-talk dl>div{grid-template-columns:1fr;gap:2px}
+}

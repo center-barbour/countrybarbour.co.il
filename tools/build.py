@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # בארבור · בניית האתר: קורא את content/site.json וכותב את קובצי ה-HTML לשורש המאגר.
 # הרצה: python3 tools/build.py
-import html, pathlib
+import html, pathlib, re
 import json, datetime
 H = pathlib.Path(__file__).resolve().parent.parent          # שורש המאגר: לשם נכתבים קובצי האתר
 S = json.loads((H / 'content' / 'site.json').read_text(encoding='utf-8'))
@@ -200,6 +200,79 @@ home = f'''<section class="field hero" aria-labelledby="h1">
 {info()}'''
 page('index.html', META['title'], home)
 
+# =========================== חלקים נוספים בעמוד מחלקה ===========================
+# מחלקה שיש לה רשימת sections בקובץ התוכן מקבלת עמוד מורחב, בין "מה יש כאן" לבין "עוד בבארבור".
+# מחלקה בלי sections נבנית בדיוק כמו קודם. העיצוב: הכללים שמתחילים ב-x- בסוף site.css.
+def tx(s):
+    """טקסט עם טווחי מספרים (5–6) שנקראים משמאל לימין ולא נשברים בין שורות, כמו השעות."""
+    return re.sub(r'\d+(?:\.\d+)?–\d+', lambda r: f'<span class="ltr">{r.group()}</span>', e(s))
+
+def ext_a(href, txt, cls):
+    return f'<a class="{cls}" href="{e(href)}">{e(txt)} <span aria-hidden="true">←</span></a>'
+
+def x_head(s, more=True):
+    sub = f'<p>{tx(s["sub"])}</p>' if s.get('sub') else ''
+    mo = ext_a(*s['more'], 'more') if more and s.get('more') else ''
+    return f'<div class="sec-head"><div><h2 id="{s["id"]}-t">{e(s["title"])}</h2>{sub}</div>{mo}</div>'
+
+def x_table(rows, cap):
+    """לוח שעות: ימים, שעה, קבוצה. שורה היא [ימים, שעה, למי, תדירות], ושדה ריק פשוט לא מוצג."""
+    trs = ''.join(f'<tr><th scope="row">{e(a)}</th><td class="h">{ltr(b)}</td><td>{tx(", ".join(x for x in (c, f) if x))}</td></tr>' for a, b, c, f in rows)
+    return (f'<table class="x-tt"><caption class="vh">{e(cap)}</caption><thead><tr><th scope="col">ימים</th><th scope="col">שעה</th><th scope="col">הקבוצה</th></tr></thead>'
+            f'<tbody>{trs}</tbody></table>')
+
+def x_img(spec):
+    src, _, pos = spec.partition('@')
+    st = f' style="object-position:{pos}"' if pos else ''
+    return f'<div class="x-ph"><img src="m/{src}.jpg"{st} alt="" loading="lazy" decoding="async" width="1200" height="800"></div>'
+
+def x_tracks(s, d):
+    li = ''.join(f'''<section class="x-track" id="{t['id']}" aria-labelledby="{t['id']}-t">
+      <div class="x-side"><h3 id="{t['id']}-t">{e(t['name'])}</h3><p class="x-ages">{tx(t['ages'])}</p><p>{tx(t['text'])}</p></div>
+      {x_table(t['rows'], 'ימים ושעות: ' + t['name'])}
+    </section>''' for t in s['items'])
+    q = s.get('ask')
+    ask = f'<div class="x-ask"><div><h3>{e(q["title"])}</h3><p>{tx(q["text"])}</p></div>{ext_a(*q["btn"], "btn")}</div>' if q else ''
+    return f'<div class="wrap">{x_head(s)}{li}{ask}</div>'
+
+def x_feature(s, d):
+    body = ''.join(f'<p>{tx(x)}</p>' for x in s.get('text', []))
+    if s.get('points'):
+        body += '<ul class="x-points">' + ''.join(f'<li><h3>{tx(a)}</h3><p>{tx(b)}</p></li>' for a, b in s['points']) + '</ul>'
+    if s.get('rows'):
+        body += x_table(s['rows'], 'ימים ושעות: ' + s['title'])
+    if s.get('price'):
+        body += f'<p class="x-price"><strong>{e(s["price"][0])}</strong> {e(s["price"][1])}</p>'
+    if s.get('btn'):
+        body += f'<p class="x-cta">{ext_a(*s["btn"], "btn")}</p>'
+    if s.get('full'):
+        return f'{x_img(s["img"])}<div class="wrap"><div class="x-txt">{x_head(s)}{body}</div></div>'
+    return f'<div class="wrap">{x_head(s)}<div class="x-two"><div class="x-txt">{body}</div>{x_img(s["img"])}</div></div>'
+
+def x_cols(s, d):
+    lead = f'<p class="x-lead">{tx(s["text"])}</p>' if s.get('text') else ''
+    ul = '<ul class="x-cols">' + ''.join(f'<li><h3>{tx(a)}</h3><p>{tx(b)}</p></li>' for a, b in s['items']) + '</ul>' if s.get('items') else ''
+    return f'<div class="wrap">{x_head(s)}{lead}{ul}</div>'
+
+def x_faq(s, d):
+    return f'<div class="wrap">{x_head(s)}<dl class="x-faq">' + ''.join(f'<div><dt>{e(q)}</dt><dd>{e(a)}</dd></div>' for q, a in s['items']) + '</dl></div>'
+
+def x_contact(s, d):
+    num, num_i, lab = d['wa']
+    return f'''<div class="wrap">{x_head(s)}<div class="x-talk">
+      <dl>
+        <div><dt>{e(lab)}</dt><dd><a href="https://wa.me/{num_i}">{ltr(num)}</a></dd></div>
+        <div><dt>טלפון הקאנטרי</dt><dd><a href="tel:{C['tel_i']}">{ltr(C['tel'])}</a></dd></div>
+        <div><dt>מייל</dt><dd><a href="mailto:{e(d['mail'])}">{ltr(d['mail'])}</a></dd></div>
+        <div><dt>כתובת</dt><dd>{e(C['addr'])}</dd></div>
+      </dl>
+      <div class="x-insta"><h3>{e(s['insta_title'])}</h3><p>{e(s['insta_text'])}</p><p class="x-cta"><a class="btn" href="https://www.instagram.com/{e(d['insta'])}/">{ltr('@' + d['insta'])} <span aria-hidden="true">←</span></a></p></div>
+    </div></div>'''
+
+X = {'tracks': x_tracks, 'feature': x_feature, 'cols': x_cols, 'faq': x_faq, 'contact': x_contact}
+def sections(d):
+    return ''.join(f'<section class="x-sec{" x-full" if s.get("full") else ""}" id="{s["id"]}" aria-labelledby="{s["id"]}-t">\n  {X[s["type"]](s, d)}\n</section>\n' for s in d.get('sections', []))
+
 # =========================== עמודי המחלקות ===========================
 for i, d in enumerate(DEPTS):
     k = d['k']
@@ -211,6 +284,8 @@ for i, d in enumerate(DEPTS):
         href, txt = d['go']
         ext = href.startswith('http')
         side += f'<a class="btn" href="{e(href)}">{e(txt)} <span aria-hidden="true">←</span></a>'
+    if d.get('wa'):   # וואטסאפ של המחלקה עצמה, במקום הוואטסאפ הכללי של בארבור
+        side += f'<a class="btn x-line" href="https://wa.me/{d["wa"][1]}">וואטסאפ {ltr(d["wa"][0])}</a>'
     if d.get('hours'):
         side += f'<div class="hours">{hours_dl(d["hours"]).replace("<h3>", "<h2>").replace("</h3>", "</h2>")}</div>'
     if d.get('hours_note'):
@@ -220,9 +295,13 @@ for i, d in enumerate(DEPTS):
         num, num_i, lab = d['tel']
         reach += f'<li>{e(lab)}: <a href="tel:{num_i}">{ltr(num)}</a></li>'
     reach += f'<li>מזכירות בארבור: <a href="tel:{C["tel_i"]}">{ltr(C["tel"])}</a></li>'
-    reach += f'<li>וואטסאפ: <a href="https://wa.me/{C["wa_i"]}">{ltr(C["wa"])}</a></li>'
+    if d.get('wa'):   # הוואטסאפ כבר בכפתור, אז כאן המייל
+        reach += f'<li>מייל: <a href="mailto:{e(d["mail"])}">{ltr(d["mail"])}</a></li>'
+    else:
+        reach += f'<li>וואטסאפ: <a href="https://wa.me/{C["wa_i"]}">{ltr(C["wa"])}</a></li>'
     side += f'<h2>יש שאלה?</h2><ul class="reach">{reach}</ul>'
-    lis = ''.join(f'<li>{e(x)}</li>' for x in d['lst'])
+    links = d.get('lst_links', {})   # פריט ברשימה שיש לו חלק משלו בעמוד מוביל אליו
+    lis = ''.join(f'<li><a href="{e(links[x])}">{e(x)}</a></li>' if x in links else f'<li>{e(x)}</li>' for x in d['lst'])
     ev = [w for w in UPCOMING if w['tag'] == k][:4]
     # "ב" + שם המחלקה: ה' הידיעה נבלעת (הספרייה → בספרייה)
     bname = 'ב' + (d['name'][1:] if d['name'].startswith('ה') else d['name'])
@@ -232,7 +311,7 @@ for i, d in enumerate(DEPTS):
   <div class="wrap">
     <nav class="crumbs" aria-label="מיקום באתר"><a href="index.html">דף הבית</a><span aria-hidden="true">/</span><a href="index.html#depts">המחלקות</a></nav>
     <h1 id="h1">{e(d['name'])}</h1>
-    <p class="lead">{e(d['lead'])}</p>
+    <p class="lead">{e(d.get('page_lead') or d['lead'])}</p>
   </div>
 </section>
 <div class="heroband">
@@ -248,13 +327,14 @@ for i, d in enumerate(DEPTS):
   </div>
 </div>
 {evs}
-<section class="more-d" aria-labelledby="more-t">
+{sections(d)}<section class="more-d" aria-labelledby="more-t">
   <div class="wrap">
     <div class="sec-head"><h2 id="more-t">עוד בבארבור</h2><a class="more" href="index.html#depts">כל המחלקות <span aria-hidden="true">←</span></a></div>
     <ul class="grid">{''.join(dcard(o) for o in others)}</ul>
   </div>
 </section>'''
-    page(f'{k}.html', f'{d["name"]} · קאנטרי קהילתי בארבור', body, desc=f'{d["name"]} בקאנטרי קהילתי בארבור: {d["lead"]}', bcls=f'dept d-{k}')
+    page(f'{k}.html', d.get('page_title') or f'{d["name"]} · קאנטרי קהילתי בארבור', body,
+         desc=d.get('page_desc') or f'{d["name"]} בקאנטרי קהילתי בארבור: {d["lead"]}', bcls=f'dept d-{k}')
 print('ok')
 
 # =========================== הצהרת נגישות ===========================
