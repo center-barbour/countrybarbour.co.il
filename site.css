@@ -499,6 +499,7 @@ button{font:inherit;color:inherit}
 .x-two .x-ph{aspect-ratio:3/2}
 .x-price{margin-top:26px!important;font-size:1.125rem}
 .x-price strong{display:block;font-size:clamp(2.6rem,4.6vw,3.6rem);font-weight:800;line-height:1;letter-spacing:-.02em;color:var(--dc)}
+.x-fine{margin-top:8px!important;color:var(--muted)}
 .x-cta{margin-top:26px!important}
 
 /* השדה המלא: צבע המחלקה לכל הרוחב, הצילום ממלא חצי מסך */

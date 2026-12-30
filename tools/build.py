@@ -243,6 +243,7 @@ def x_feature(s, d):
         body += x_table(s['rows'], 'ימים ושעות: ' + s['title'])
     if s.get('price'):
         body += f'<p class="x-price"><strong>{e(s["price"][0])}</strong> {e(s["price"][1])}</p>'
+        body += ''.join(f'<p class="x-fine">{tx(x)}</p>' for x in s['price'][2:])
     if s.get('btn'):
         body += f'<p class="x-cta">{ext_a(*s["btn"], "btn")}</p>'
     if s.get('full'):
