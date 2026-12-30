@@ -111,12 +111,14 @@
     t('text', !val('text') && !files.length, $('text'), 'כתבו מה לעדכן, או צרפו קובץ.');
     if (!val('text') && !files.length) $('text').setAttribute('aria-invalid', 'true');
     t('name', !val('name'), $('name'));
+    t('role', !val('role'), $('role'));
     t('contact', !okContact(val('contact')), $('contact'));
     if (bad[0]) { bad[0].focus({ preventScroll: true }); (bad[0].closest('fieldset') || bad[0]).scrollIntoView({ block: 'center', behavior: RM ? 'auto' : 'smooth' }); }
     return !bad.length;
   }
   $('text').addEventListener('input', function () { err('text', false); try { sessionStorage.setItem('upd-text', this.value); } catch (e) {} });
   $('name').addEventListener('input', function () { err('name', false); });
+  $('role').addEventListener('input', function () { err('role', false); });
   $('contact').addEventListener('input', function () { err('contact', false); });
 
   /* ---------- שליחה ---------- */
@@ -159,14 +161,14 @@
   form.addEventListener('submit', function (ev) {
     ev.preventDefault();
     if (busy || !check()) return;
-    var data = { dept: current(), text: val('text'), name: val('name'), contact: val('contact'), website: $('website').value };
+    var data = { dept: current(), text: val('text'), name: val('name'), role: val('role'), contact: val('contact'), website: $('website').value };
     $('fail').hidden = true; lock(true); $('live').textContent = 'שולחים את העדכון';
     var run = CFG.demo ? demo() : (req ? Promise.resolve() : api(Object.assign({ action: 'start' }, data)).then(function (j) { req = { id: j.id }; }))
       .then(function () { return files.reduce(function (p, o) { return p.then(function () { return upload(o, 3); }); }, Promise.resolve()); })
       .then(function () { return api(Object.assign({ action: 'finish', id: req.id, files: files.map(function (o) { return { id: o.done, size: o.f.size }; }) }, data)); });
     run.then(function () {
       lock(false); req = null;
-      ls.set('upd-me', { name: data.name, contact: data.contact, dept: data.dept });
+      ls.set('upd-me', { name: data.name, role: data.role, contact: data.contact, dept: data.dept });
       try { sessionStorage.removeItem('upd-text'); } catch (e) {}
       form.hidden = true; $('thanks').hidden = false; body.classList.add('done');
       $('h1').textContent = data.dept === 'general' ? 'בארבור' : CFG.depts[data.dept].name; $('sub').hidden = true;
@@ -175,7 +177,7 @@
       if (window.console) console.warn('update form:', e && e.message);
       if (e && e.message === 'gone') { req = null; files.forEach(function (o) { o.done = ''; }); }
       lock(false); files.forEach(function (o) { if (!o.done) { o.sent = 0; o.bar.style.transform = ''; } });
-      $('fail-mail').href = 'mailto:' + CFG.mail + '?subject=' + encodeURIComponent('עדכון לאתר: ' + CFG.depts[data.dept].name) + '&body=' + encodeURIComponent(data.text.slice(0, 1500) + '\n\n' + data.name + '\n' + data.contact);
+      $('fail-mail').href = 'mailto:' + CFG.mail + '?subject=' + encodeURIComponent('עדכון לאתר: ' + CFG.depts[data.dept].name) + '&body=' + encodeURIComponent(data.text.slice(0, 1500) + '\n\n' + data.name + ', ' + data.role + '\n' + data.contact);
       $('fail').hidden = false; $('fail').scrollIntoView({ block: 'nearest' });
     });
   });
@@ -189,11 +191,11 @@
   /* מי ששלח פעם אחת לא צריך להקליד שוב את הפרטים. נשמר רק בדפדפן שלו */
   function known() {
     var me = ls.get('upd-me'); $('notme').hidden = !me; if (!me) return;
-    $('name').value = me.name || ''; $('contact').value = me.contact || '';
+    $('name').value = me.name || ''; $('role').value = me.role || ''; $('contact').value = me.contact || '';
     var r = form.querySelector('input[name=dept][value="' + String(me.dept).replace(/[^a-z]/g, '') + '"]'); if (r) { r.checked = true; paint(me.dept); fold(true); }
   }
   $('notme').addEventListener('click', function () {
-    ls.set('upd-me', null); $('name').value = $('contact').value = ''; this.hidden = true;
+    ls.set('upd-me', null); $('name').value = $('role').value = $('contact').value = ''; this.hidden = true;
     var r = form.querySelector('input[name=dept]:checked'); if (r) r.checked = false; fold(false); paint(''); $('name').focus();
   });
 
@@ -203,7 +205,7 @@
     form.hidden = true; $('review').hidden = false; body.classList.add('rv'); $('sub').textContent = 'בקשת עדכון שממתינה לאישור.';
     api({ action: 'get', id: id, key: key }).then(function (r) {
       paint(r.dept); $('h1').textContent = CFG.depts[r.dept] ? CFG.depts[r.dept].name : r.deptName; $('h1').classList.add('long');
-      $('rv').textContent = 'עדכון מ' + r.name; $('rv-who').textContent = r.when + ', לבירורים: ';
+      $('rv').textContent = 'עדכון מ' + r.name; $('rv-who').textContent = (r.role ? r.role + '. ' : '') + r.when + ', לבירורים: ';
       var a = el('a', 'ltr', r.contact); a.href = r.contact.indexOf('@') > 0 ? 'mailto:' + r.contact : 'tel:' + r.contact.replace(/[^\d+]/g, ''); $('rv-who').appendChild(a);
       $('rv-text').textContent = r.text || 'בלי טקסט, רק קבצים.';
       r.files.forEach(function (f) { var li = el('li'), l = el('a', '', f.name); l.href = f.url; l.target = '_blank'; l.rel = 'noopener'; li.appendChild(l); $('rv-files').appendChild(li); });

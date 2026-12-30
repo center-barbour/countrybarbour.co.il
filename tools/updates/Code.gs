@@ -10,7 +10,7 @@ var PAGE = 'https://countrybarbour.co.il/update.html';
 var DEPTS = { pool: 'הבריכה', swim: 'בית הספר למקצועות המים', tots: 'מרכז הגיל הרך', dance: 'האקדמיה למחול', youth: 'מרכז הנוער',
   sport: 'מרכז הספורט', pilates: 'פילאטיס מכשירים', music: 'הקונסרבטוריון', culture: 'מרכז התרבות', library: 'הספרייה',
   enrich: 'חוגי העשרה', together: 'ביחד בבארבור', groups: 'קבוצות בקהילה', general: 'כללי' };
-var HEAD = ['התקבל', 'מחלקה', 'שם', 'לבירורים', 'העדכון', 'קבצים', 'תיקייה', 'מצב', 'אושר', 'מזהה'];
+var HEAD = ['התקבל', 'מחלקה', 'שם', 'תפקיד', 'לבירורים', 'העדכון', 'קבצים', 'תיקייה', 'מצב', 'אושר', 'מזהה'];
 var MAX_FILES = 20, MAX_BYTES = 2147483648, MAX_DAY = 150, ATTACH_MAX = 15 * 1024 * 1024;
 var P = PropertiesService.getScriptProperties();
 
@@ -28,10 +28,17 @@ function setup() {
       { updateSheetProperties: { properties: { sheetId: gid, title: 'בקשות', rightToLeft: true, gridProperties: { frozenRowCount: 1 } }, fields: 'title,rightToLeft,gridProperties.frozenRowCount' } },
       { repeatCell: { range: { sheetId: gid, startRowIndex: 0, endRowIndex: 1 }, cell: { userEnteredFormat: { textFormat: { bold: true } } }, fields: 'userEnteredFormat.textFormat.bold' } },
       { repeatCell: { range: { sheetId: gid }, cell: { userEnteredFormat: { wrapStrategy: 'WRAP', verticalAlignment: 'TOP' } }, fields: 'userEnteredFormat(wrapStrategy,verticalAlignment)' } },
-      { updateDimensionProperties: { range: { sheetId: gid, dimension: 'COLUMNS', startIndex: 4, endIndex: 5 }, properties: { pixelSize: 420 }, fields: 'pixelSize' } }
+      { updateDimensionProperties: { range: { sheetId: gid, dimension: 'COLUMNS', startIndex: 5, endIndex: 6 }, properties: { pixelSize: 420 }, fields: 'pixelSize' } }
     ] }, f.id);
     Sheets.Spreadsheets.Values.update({ values: [HEAD] }, f.id, 'A1', { valueInputOption: 'RAW' });
     P.setProperty('SHEET', f.id);
+  }
+  // גיליון מהגרסה הראשונה, בלי עמודת תפקיד: מוסיף אותה אחרי השם
+  var sid = P.getProperty('SHEET'), head = (Sheets.Spreadsheets.Values.get(sid, 'A1:K1').values || [[]])[0];
+  if (head[2] === 'שם' && head[3] === 'לבירורים') {
+    var g = Sheets.Spreadsheets.get(sid).sheets[0].properties.sheetId;
+    Sheets.Spreadsheets.batchUpdate({ requests: [{ insertDimension: { range: { sheetId: g, dimension: 'COLUMNS', startIndex: 3, endIndex: 4 }, inheritFromBefore: true } }] }, sid);
+    Sheets.Spreadsheets.Values.update({ values: [HEAD] }, sid, 'A1', { valueInputOption: 'RAW' });
   }
   Logger.log('מוכן. תיקייה: %s גיליון: %s', P.getProperty('ROOT'), P.getProperty('SHEET'));
 }
@@ -55,7 +62,7 @@ function doPost(e) {
 
 function clean_(s, n) { return String(s == null ? '' : s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, n); }
 function data_(q) {
-  var d = { dept: DEPTS[q.dept] ? q.dept : '', text: clean_(q.text, 20000), name: clean_(q.name, 80).replace(/\s+/g, ' '), contact: clean_(q.contact, 120).replace(/\s+/g, ' ') };
+  var d = { dept: DEPTS[q.dept] ? q.dept : '', text: clean_(q.text, 20000), name: clean_(q.name, 80).replace(/\s+/g, ' '), role: clean_(q.role, 80).replace(/\s+/g, ' '), contact: clean_(q.contact, 120).replace(/\s+/g, ' ') };
   if (!d.dept || !d.name || !d.contact || q.website) throw new Error('fields');
   return d;
 }
@@ -110,7 +117,7 @@ function finish_(q) {
     if (!d.text && !got.length) throw new Error('empty');
     var when = Utilities.formatDate(new Date(), 'Asia/Jerusalem', 'd.M.yyyy HH:mm');
     if (state === 'open') {
-      Sheets.Spreadsheets.Values.append({ values: [[when, DEPTS[d.dept], d.name, d.contact, d.text, got.map(function (x) { return x.name; }).join('\n'), f.webViewLink, 'ממתין לאישור', '', f.id]] },
+      Sheets.Spreadsheets.Values.append({ values: [[when, DEPTS[d.dept], d.name, d.role, d.contact, d.text, got.map(function (x) { return x.name; }).join('\n'), f.webViewLink, 'ממתין לאישור', '', f.id]] },
         P.getProperty('SHEET'), 'A1', { valueInputOption: 'RAW', insertDataOption: 'INSERT_ROWS' });
       Drive.Files.update({ appProperties: { s: 'logged' } }, f.id);
     }
@@ -132,13 +139,13 @@ function mail_(d, f, files, when) {
     return '<li style="margin:0 0 6px"><a href="' + esc_(x.webViewLink) + '" style="color:#336299">' + esc_(x.name) + '</a></li>'; }).join('');
   var html = '<div dir="rtl" style="' + font + 'color:#16202b;max-width:600px;margin:0 auto;font-size:17px;line-height:1.6">'
     + '<div style="border-top:8px solid #336299;padding:26px 0 6px;font-size:26px;font-weight:800;line-height:1.25">עדכון חדש לאתר: ' + esc_(DEPTS[d.dept]) + '</div>'
-    + '<div style="color:#4d5a67">' + esc_(d.name) + ', ' + esc_(when) + '<br>לבירורים: <a style="color:#336299" href="' + (isMail ? 'mailto:' + esc_(d.contact) : 'tel:' + esc_(tel)) + '">' + esc_(d.contact) + '</a></div>'
+    + '<div style="color:#4d5a67">' + esc_(d.name) + (d.role ? ', ' + esc_(d.role) : '') + '<br>' + esc_(when) + '<br>לבירורים: <a style="color:#336299" href="' + (isMail ? 'mailto:' + esc_(d.contact) : 'tel:' + esc_(tel)) + '">' + esc_(d.contact) + '</a></div>'
     + '<div style="white-space:pre-wrap;background:#f3f6f9;padding:18px 20px;margin:20px 0">' + (esc_(d.text) || 'בלי טקסט, רק קבצים.') + '</div>'
     + (list ? '<div style="font-weight:700">קבצים</div><ul style="padding:0 20px;margin:6px 0 20px">' + list + '</ul>' : '')
     + '<a href="' + link + '" style="display:inline-block;background:#336299;color:#ffffff;font-weight:700;font-size:19px;text-decoration:none;padding:14px 30px">לאישור הבקשה</a>'
     + '<p style="color:#4d5a67;font-size:15px;margin:22px 0"><a style="color:#4d5a67" href="' + esc_(f.webViewLink) + '">תיקיית הבקשה</a> &nbsp; <a style="color:#4d5a67" href="https://docs.google.com/spreadsheets/d/' + P.getProperty('SHEET') + '">כל הבקשות</a></p></div>';
   var m = { to: P.getProperty('APPROVER'), name: 'עדכוני האתר, בארבור', subject: 'עדכון לאתר: ' + DEPTS[d.dept] + ', ' + d.name, htmlBody: html,
-    body: DEPTS[d.dept] + '\n' + d.name + ', ' + d.contact + '\n\n' + d.text + '\n\nלאישור: ' + link + '\nהקבצים: ' + f.webViewLink };
+    body: DEPTS[d.dept] + '\n' + d.name + (d.role ? ', ' + d.role : '') + '\n' + d.contact + '\n\n' + d.text + '\n\nלאישור: ' + link + '\nהקבצים: ' + f.webViewLink };
   if (isMail) m.replyTo = d.contact;
   if (blobs.length) m.attachments = blobs;
   try { MailApp.sendEmail(m); }
@@ -148,18 +155,18 @@ function mail_(d, f, files, when) {
 /* ---------- אישור ---------- */
 function auth_(q) { var f = folder_(q.id); if (!q.key || q.key !== f.appProperties.k) throw new Error('gone'); return f; }
 function row_(id) {
-  var v = Sheets.Spreadsheets.Values.get(P.getProperty('SHEET'), 'A2:J').values || [];
-  for (var i = v.length - 1; i >= 0; i--) if (v[i][9] === id) return { n: i + 2, v: v[i] };
+  var v = Sheets.Spreadsheets.Values.get(P.getProperty('SHEET'), 'A2:K').values || [];
+  for (var i = v.length - 1; i >= 0; i--) if (v[i][10] === id) return { n: i + 2, v: v[i] };
   throw new Error('gone');
 }
 function view_(f) {
   var r = row_(f.id).v, k = Object.keys(DEPTS).filter(function (x) { return DEPTS[x] === r[1]; })[0] || 'general';
-  return { when: r[0], dept: k, deptName: r[1], name: r[2], contact: r[3], text: r[4] || '', approved: r[8] || '',
+  return { when: r[0], dept: k, deptName: r[1], name: r[2], role: r[3] || '', contact: r[4], text: r[5] || '', approved: r[9] || '',
     files: inside_(f.id).map(function (x) { return { name: x.name, url: x.webViewLink }; }) };
 }
 function get_(q) { return view_(auth_(q)); }
 function approve_(q) {
   var f = auth_(q), r = row_(f.id);
-  if (!r.v[8]) Sheets.Spreadsheets.Values.update({ values: [['אושר', Utilities.formatDate(new Date(), 'Asia/Jerusalem', 'd.M.yyyy HH:mm')]] }, P.getProperty('SHEET'), 'H' + r.n + ':I' + r.n, { valueInputOption: 'RAW' });
+  if (!r.v[9]) Sheets.Spreadsheets.Values.update({ values: [['אושר', Utilities.formatDate(new Date(), 'Asia/Jerusalem', 'd.M.yyyy HH:mm')]] }, P.getProperty('SHEET'), 'I' + r.n + ':J' + r.n, { valueInputOption: 'RAW' });
   return view_(f);
 }
