@@ -42,7 +42,7 @@ def m(spec, first=False):
 def frame(specs):
     return '<div class="frame">' + ''.join(m(s, k == 0) for k, s in enumerate(specs)) + PP + '</div>'
 
-NAV = [('index.html#week','השבוע'),('index.html#depts','המחלקות'),('index.html#members','מנוי'),('index.html#hours','שעות'),('#contact','צור קשר')]
+NAV = [('index.html#week','אירועים'),('index.html#depts','המחלקות'),('index.html#members','מנוי'),('index.html#hours','שעות'),('#contact','צור קשר')]
 def header():
     navh = ''.join(f'<li><a href="{h}">{t}</a></li>' for h, t in NAV)
     navh += f'<li><a class="tel" href="tel:{C["tel_i"]}">{ltr(C["tel"])}</a></li>'
@@ -74,6 +74,14 @@ def card(w):
     <h3>{e(w['title'])}</h3>
     <p class="who">{e(' · '.join(x for x in (w.get('who', ''), w.get('where', '')) if x))}</p>
   </div></a></li>'''
+
+def week_heading(items):
+    """כותרת פס האירועים בדף הבית: 'השבוע' רק כשיש אירוע עד מוצאי שבת הקרוב, אחרת 'בקרוב'."""
+    now = datetime.date.fromisoformat(TODAY)
+    sat = (now + datetime.timedelta(days=(5 - now.weekday()) % 7)).isoformat()
+    if any(w.get('date_iso', '9999') <= sat for w in items):
+        return 'השבוע בבארבור', 'ומה שמחכה בשבועות הקרובים'
+    return 'בקרוב בבארבור', 'מה שמחכה בשבועות הקרובים'
 
 def week(items, title='השבוע בבארבור', sub='ומה שמחכה בשבועות הקרובים', sid='week', cls='week'):
     if not items:
@@ -190,7 +198,7 @@ home = f'''<section class="field hero" aria-labelledby="h1">
   </div>
 </div>
 {marquee()}
-{week(WEEK)}
+{week(WEEK, *week_heading(WEEK))}
 <section class="depts" id="depts" aria-labelledby="depts-t">
   <div class="wrap">
     <div class="sec-head"><h2 id="depts-t">המחלקות</h2></div>
