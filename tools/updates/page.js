@@ -211,7 +211,29 @@
       r.files.forEach(function (f) { var li = el('li'), l = el('a', '', f.name); l.href = f.url; l.target = '_blank'; l.rel = 'noopener'; li.appendChild(l); $('rv-files').appendChild(li); });
       $('rv-body').hidden = false; state(r);
     }).catch(function () { $('rv').textContent = 'הבקשה לא נמצאה'; $('rv-state').textContent = 'פתחו שוב את הקישור מהמייל. הבקשות כולן נמצאות גם בגיליון.'; });
-    function state(r) { $('rv-ok').hidden = !!r.approved; $('rv-state').textContent = r.approved ? 'הבקשה אושרה ב־' + r.approved : ''; $('sub').textContent = r.approved ? 'הבקשה אושרה.' : 'בקשת עדכון שממתינה לאישור.'; }
+    function state(r) {
+      var c = r.reach || {}, to = c.mail ? 'במייל ל־' + c.mail : 'בוואטסאפ';
+      $('rv-ok').hidden = !!r.approved; $('rv-next').hidden = !r.approved;
+      $('sub').textContent = r.done ? 'הבקשה אושרה ועודכנה באתר.' : r.approved ? 'הבקשה אושרה, ועוד לא סומנה כמעודכנת.' : 'בקשת עדכון שממתינה לאישור.';
+      $('rv-state').textContent = r.done ? 'עודכן באתר ב־' + r.done : r.approved ? 'הבקשה אושרה ב־' + r.approved : '';
+      if (!r.approved) return;
+      $('rv-next-t').textContent = r.done ? 'ההודעה למגיש' : 'העדכון כבר באתר? זו ההודעה למגיש';
+      $('rv-msg').textContent = c.text || '';
+      var b = $('rv-done');
+      if (c.wa) { b.href = c.wa; b.target = '_blank'; b.rel = 'noopener'; b.removeAttribute('role'); } else { b.removeAttribute('target'); b.href = '#'; b.setAttribute('role', 'button'); }
+      b.hidden = !!r.done && !c.wa;
+      $('rv-done-t').textContent = c.wa ? (r.done ? 'לפתוח שוב בוואטסאפ' : 'עודכן באתר, לשלוח בוואטסאפ') : c.mail ? 'עודכן באתר, לשלוח במייל' : 'עודכן באתר';
+      $('rv-hint').textContent = r.done ? (c.mail ? 'נשלחה ' + to + '.' : c.wa ? 'ההודעה מחכה בוואטסאפ, ונשאר ללחוץ שם על שליחה.' : 'אין מייל או נייד, אז כדאי לעדכן את המגיש בטלפון.')
+        : c.mail ? 'תישלח ' + to + '.' : c.wa ? 'וואטסאפ ייפתח עם ההודעה מוכנה, ושם לוחצים שליחה.' : 'המגיש לא השאיר מייל או נייד, אז כדאי לעדכן אותו בטלפון.';
+      b.dataset.done = r.done ? '1' : '';
+    }
+    $('rv-done').addEventListener('click', function (e) {
+      var b = this, wa = b.target === '_blank'; if (!wa) e.preventDefault();
+      if (b.dataset.done || b.getAttribute('aria-disabled') === 'true') return;
+      b.setAttribute('aria-disabled', 'true');
+      api({ action: 'done', id: id, key: key }).then(state).catch(function () { $('rv-hint').textContent = wa ? 'וואטסאפ נפתח, אבל הסימון בגיליון לא נשמר. לחצו שוב.' : 'ההודעה לא נשלחה. נסו שוב.'; })
+        .then(function () { b.removeAttribute('aria-disabled'); });
+    });
     $('rv-ok').addEventListener('click', function () {
       var b = this; if (b.disabled) return; b.disabled = true;
       api({ action: 'approve', id: id, key: key }).then(state).catch(function () { $('rv-state').textContent = 'האישור לא נשמר. נסו שוב.'; }).then(function () { b.disabled = false; });

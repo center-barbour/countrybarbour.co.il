@@ -2,6 +2,7 @@
  * בקשות עדכון לאתר בארבור: הקליטה.
  * רץ בחשבון הגוגל של בארבור, כאפליקציית אינטרנט שהעמוד countrybarbour.co.il/update שולח אליה.
  * כל בקשה: תיקייה בדרייב עם הקבצים, שורה בגיליון, ומייל לדניאל עם קישור לאישור.
+ * אחרי שהעדכון באתר, דניאל לוחץ במסך האישור, והמגיש מקבל הודעה: במייל לבד, או בוואטסאפ שנפתח מוכן.
  * ההרשאה לדרייב מוגבלת לקבצים שהסקריפט עצמו יצר (drive.file). הוא לא רואה שום דבר אחר בדרייב.
  * הגדרות (Script properties): APPROVER = המייל שמקבל את הבקשות. ROOT ו-SHEET נוצרים לבד בהרצת setup.
  */
@@ -50,7 +51,7 @@ function doPost(e) {
   try {
     var q = JSON.parse(e.postData.contents);
     if (ORIGINS.indexOf(q.origin) < 0) throw new Error('origin');
-    var fn = { start: start_, file: file_, finish: finish_, get: get_, approve: approve_ }[q.action];
+    var fn = { start: start_, file: file_, finish: finish_, get: get_, approve: approve_, done: done_ }[q.action];
     if (!fn) throw new Error('action');
     out = fn(q); out.ok = true;
   } catch (err) {
@@ -161,7 +162,7 @@ function row_(id) {
 }
 function view_(f) {
   var r = row_(f.id).v, k = Object.keys(DEPTS).filter(function (x) { return DEPTS[x] === r[1]; })[0] || 'general';
-  return { when: r[0], dept: k, deptName: r[1], name: r[2], role: r[3] || '', contact: r[4], text: r[5] || '', approved: r[9] || '',
+  return { when: r[0], dept: k, deptName: r[1], name: r[2], role: r[3] || '', contact: r[4], text: r[5] || '', approved: r[9] || '', done: f.appProperties.done || '', reach: reach_(r[2], r[4], k),
     files: inside_(f.id).map(function (x) { return { name: x.name, url: x.webViewLink }; }) };
 }
 function get_(q) { return view_(auth_(q)); }
@@ -169,4 +170,33 @@ function approve_(q) {
   var f = auth_(q), r = row_(f.id);
   if (!r.v[9]) Sheets.Spreadsheets.Values.update({ values: [['אושר', Utilities.formatDate(new Date(), 'Asia/Jerusalem', 'd.M.yyyy HH:mm')]] }, P.getProperty('SHEET'), 'I' + r.n + ':J' + r.n, { valueInputOption: 'RAW' });
   return view_(f);
+}
+
+/* ---------- הודעה למגיש אחרי שהעדכון באתר ---------- */
+var DONE = 'בקשתך אושרה ועודכנה באתר';
+/** איך מגיעים למגיש: מייל נשלח מכאן, ולנייד נפתח וואטסאפ עם הטקסט */
+function reach_(name, contact, dept) {
+  var c = String(contact || ''), mail = (c.match(/[^\s@<>,;:"]+@[^\s@<>,;:"]+\.[^\s@<>,;:"]+/) || [''])[0];
+  var tel = ((c.replace(mail, '').match(/\+?\d[\d\s().-]{7,}\d/) || [''])[0]).replace(/\D/g, '').replace(/^00/, '').replace(/^972/, '0').replace(/^00/, '0');
+  var first = String(name || '').trim().split(/\s+/)[0], link = 'https://countrybarbour.co.il/' + (dept === 'general' ? '' : dept + '.html');
+  var text = 'היי ' + first + ', ' + DONE + ': ' + link;
+  return { mail: mail, link: link, first: first, text: text, wa: !mail && /^05\d{8}$/.test(tel) ? 'https://wa.me/972' + tel.slice(1) + '?text=' + encodeURIComponent(text) : '' };
+}
+function done_(q) {
+  auth_(q);
+  var lock = LockService.getScriptLock(); lock.waitLock(25000);
+  try {
+    var f = auth_(q), r = row_(f.id), v = view_(f);
+    if (!v.approved) throw new Error('not approved');
+    if (v.done) return v;                                    // כבר נשלחה: לחיצה נוספת לא שולחת שוב
+    if (v.reach.mail) MailApp.sendEmail({ to: v.reach.mail, name: 'עדכוני האתר, בארבור', subject: DONE, body: v.reach.text,
+      htmlBody: '<div dir="rtl" style="font-family:Heebo,Arial,sans-serif;color:#16202b;max-width:600px;margin:0 auto;font-size:18px;line-height:1.6">'
+        + '<div style="border-top:8px solid #336299;padding-top:26px">היי ' + esc_(v.reach.first) + ',</div>'
+        + '<div style="font-size:26px;font-weight:800;line-height:1.3;margin:6px 0 22px">' + DONE + '</div>'
+        + '<a href="' + v.reach.link + '" style="display:inline-block;background:#336299;color:#ffffff;font-weight:700;text-decoration:none;padding:14px 30px">לעמוד באתר</a></div>' });
+    var when = Utilities.formatDate(new Date(), 'Asia/Jerusalem', 'd.M.yyyy HH:mm');
+    Drive.Files.update({ appProperties: { done: when } }, f.id);
+    Sheets.Spreadsheets.Values.update({ values: [['עודכן באתר']] }, P.getProperty('SHEET'), 'I' + r.n, { valueInputOption: 'RAW' });
+    v.done = when; return v;
+  } finally { lock.releaseLock(); }
 }
