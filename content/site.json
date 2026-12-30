@@ -725,5 +725,8 @@
    "mail": "Lodkin.y.brb@gmail.com"
   },
   "audit_note": "בדיקה של מורשה נגישות שירות מתואמת דרך עיריית תל אביב-יפו. ההצהרה תעודכן אחרי הבדיקה."
+ },
+ "updates": {
+  "endpoint": "https://script.google.com/macros/s/AKfycbzBdEMjddmFWbMrm08I-Ef3Clvwr8b3LXa7JKZfu1CF4SvKJkNckWDLjxDri3JNFU2_/exec"
  }
 }

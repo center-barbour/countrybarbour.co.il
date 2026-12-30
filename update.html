@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>בקשת עדכון לאתר · קאנטרי קהילתי בארבור</title>
+<meta name="description" content="עמוד לצוות בארבור: שולחים עדכון לאתר, עם טקסט, תמונות, סרטונים וקבצים.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<link rel="preload" href="fonts/heebo-hebrew-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<style>
+/* עמוד בקשת עדכון לצוות. עומד בפני עצמו: יורש מהאתר גופן, צבעים וצבעי מחלקות, ולא משנה בו כלום */
+body{--dc:var(--blue);--on:#fff;--err:#b3261e;min-height:100vh}
+.u-t-general{--dc:var(--blue)}
+.u{display:grid;grid-template-columns:minmax(0,43fr) minmax(0,57fr);min-height:100vh}
+[hidden]{display:none!important}
+
+/* ---------- הצד המצולם ---------- */
+.u-side{position:sticky;top:0;height:100vh;height:100dvh;min-height:560px;overflow:hidden;background:var(--blue-dd);color:#fff;display:flex;flex-direction:column;justify-content:space-between;isolation:isolate}
+.u-side .m{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-3;opacity:0;transition:opacity .7s ease}
+.u-side .m.on{opacity:1}
+.u-side::after{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(rgba(8,18,32,.3),transparent 26%,rgba(10,20,35,.4) 52%,rgba(10,20,35,.82));transition:opacity .5s}
+.u-brand{align-self:flex-start;margin:26px 34px 0}
+.u-brand img{height:112px;width:auto;filter:drop-shadow(0 4px 14px rgba(0,0,0,.25))}
+.u-say{position:relative;padding:38px 40px 44px;transition:color .3s}
+.u-say::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--dc);transform:scaleY(0);transform-origin:bottom;transition:transform .55s cubic-bezier(.2,.8,.2,1),background-color .4s}
+.picked .u-say::before{transform:none}
+.picked .u-say{color:var(--on)}
+.picked .u-side::after{opacity:.35}
+.u-say h1{font-size:clamp(2.7rem,4.7vw,4.7rem);letter-spacing:-.02em;text-wrap:balance}
+.u-say h1.long{font-size:clamp(2.3rem,3.7vw,3.6rem)}
+.u-bar{width:150px;height:8px;margin:20px 0 18px;background:linear-gradient(to left,var(--cy) 0 33.33%,var(--co) 33.33% 66.66%,var(--or) 66.66%)}
+.picked .u-bar{background:var(--on);opacity:.9}
+.u-say p{font-size:1.25rem;line-height:1.5;max-width:26em}
+.u-side .pp{bottom:auto;top:26px;inset-inline-end:26px}
+.u-side :focus-visible{outline-color:#fff;outline-offset:3px;box-shadow:0 0 0 6px var(--blue-dd)}
+
+/* ---------- הטופס ---------- */
+.u-main{display:flex;flex-direction:column;justify-content:center;padding:52px clamp(28px,5.5vw,96px) 30px}
+.u-main>*{width:100%;max-width:680px;margin-inline:auto}
+.u-form{display:grid;gap:36px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+.q{display:block;font-size:1.5rem;font-weight:800;line-height:1.2;letter-spacing:-.01em;padding:0;margin:0 0 14px}
+.hint{color:var(--muted);font-size:1rem;margin-top:10px}
+.err{color:var(--err);font-weight:700;font-size:1rem;margin-top:10px}
+
+.depts-pick{display:flex;flex-wrap:wrap;gap:8px}
+.depts-pick label{position:relative;display:block;cursor:pointer}
+.depts-pick input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.depts-pick span{display:flex;align-items:center;gap:9px;min-height:44px;padding:6px 14px;border:1.5px solid var(--line);font-size:1.0625rem;font-weight:500;line-height:1.2;transition:background-color .2s,border-color .2s,color .2s}
+.depts-pick i{width:11px;height:11px;border-radius:50%;background:var(--dc);flex:none}
+.depts-pick .u-t-general i{background:conic-gradient(var(--cy) 0 33.3%,var(--co) 33.3% 66.6%,var(--or) 66.6%)}
+.depts-pick label:hover span{border-color:var(--dc)}
+.depts-pick input:checked+span{background:var(--dc);border-color:var(--dc);color:var(--on,#fff);font-weight:700}
+.depts-pick input:checked+span i{background:var(--on,#fff)}
+.depts-pick.one label:not(:has(:checked)){display:none}
+.depts-pick.one{display:inline-flex;margin-inline-end:14px}
+.depts-pick input:focus-visible+span{outline:3px solid var(--blue);outline-offset:3px}
+
+.in{display:block;width:100%;font:inherit;color:inherit;background:#fff;border:1.5px solid #8593a1;border-radius:0;padding:12px 16px;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;appearance:none}
+.in::placeholder{color:#5f6c79;opacity:1}
+.in:hover{border-color:var(--ink)}
+.in:focus{outline:0;border-color:var(--dc);box-shadow:0 0 0 2px var(--dc)}
+#contact{text-align:right}
+.t-library .in:focus{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.in[aria-invalid="true"]{border-color:var(--err);box-shadow:0 0 0 1px var(--err)}
+textarea.in{min-height:148px;resize:vertical;font-size:1.1875rem;line-height:1.55;border-bottom:0;field-sizing:content;max-height:52vh}
+
+/* הטקסט והצירוף הם יחידה אחת: כותבים, ומתחת מצרפים */
+.compose{border:0;position:relative}
+.adds{display:grid;grid-template-columns:repeat(3,1fr);border:1.5px solid #8593a1}
+.adds button{display:flex;align-items:center;justify-content:center;gap:11px;min-height:60px;padding:8px;background:var(--soft);border:0;border-inline-start:1.5px solid #8593a1;font-weight:700;font-size:1.0625rem;cursor:pointer;transition:background-color .2s,color .2s}
+.adds button:first-child{border-inline-start:0}
+.adds button:hover{background:var(--dc);color:var(--on)}
+.adds button:focus-visible{outline-offset:-5px}
+.adds button:hover:focus-visible{outline-color:var(--on)}
+.adds svg{width:25px;height:25px;flex:none}
+.compose:focus-within .adds{border-color:#8593a1}
+.drop-note{position:absolute;inset:0;z-index:4;display:none;place-items:center;text-align:center;background:var(--dc);color:var(--on);font-size:1.6rem;font-weight:800;pointer-events:none}
+.dragging .drop-note{display:grid}
+.mouse{display:none}
+@media (hover:hover) and (pointer:fine){.mouse{display:inline}}
+
+.files{display:grid;gap:8px;margin-top:12px}
+.files:empty{display:none}
+.files li{position:relative;display:grid;grid-template-columns:60px minmax(0,1fr) 48px;align-items:center;gap:14px;background:var(--soft);min-height:60px;overflow:hidden}
+.files .th{width:60px;height:60px;background:var(--dc);color:var(--on);display:grid;place-items:center;font-size:.8125rem;font-weight:700;overflow:hidden;direction:ltr}
+.files .th img,.files .th video{width:100%;height:100%;object-fit:cover}
+.files .nm{display:block;font-weight:500;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext;text-align:right}
+.files .sz{color:var(--muted);font-size:.9375rem;line-height:1.3}
+.files button{width:44px;height:44px;border:0;background:none;cursor:pointer;display:grid;place-items:center;color:var(--muted)}
+.files button:hover{color:var(--err)}
+.files button svg{width:18px;height:18px}
+.files .p{position:absolute;inset:auto 0 0;height:4px;background:var(--dc);transform:scaleX(0);transform-origin:right;transition:transform .25s linear}
+.sending .files button{visibility:hidden}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.two label{display:block;font-weight:700;margin-bottom:6px}
+.link{background:none;border:0;padding:6px 0;color:var(--blue);font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:.22em}
+
+.go{display:grid;gap:14px}
+.send{position:relative;overflow:hidden;width:100%;min-height:68px;border:0;background:var(--dc);color:var(--on);font-size:1.375rem;font-weight:800;cursor:pointer;transition:background-color .4s,filter .2s;isolation:isolate}
+.send:hover{filter:brightness(.88)}
+.send:focus-visible{outline-offset:4px}
+.send .fill{position:absolute;inset:0;z-index:-1;background:rgba(0,0,0,.24);transform:scaleX(0);transform-origin:right;transition:transform .3s linear}
+.sending .send{cursor:default;filter:none}
+.sending .lockable{opacity:.55;pointer-events:none}
+.fail{border-inline-start:6px solid var(--err);background:#fdf1f0;padding:16px 20px}
+.fail p+p{margin-top:4px}
+.u-foot{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:34px;font-size:.9375rem}
+.u-foot a{color:var(--muted)}
+.trap{position:absolute;inset-inline-start:-9999px;width:1px;height:1px;overflow:hidden}
+
+/* ---------- תודה ---------- */
+.done .u-form{display:none}
+.thanks h2{font-size:clamp(2.5rem,4.4vw,4.2rem);letter-spacing:-.02em;color:var(--dt,var(--dc));outline:0}
+.thanks p{font-size:clamp(1.35rem,2vw,1.7rem);line-height:1.45;margin-top:18px;max-width:22em;text-wrap:balance}
+.thanks .tick{width:84px;height:84px;margin-bottom:26px;background:var(--dc);color:var(--on);display:grid;place-items:center}
+.thanks .tick svg{width:48px;height:48px}
+.thanks .tick path{stroke-dasharray:40;stroke-dashoffset:40;animation:tick .6s .15s cubic-bezier(.3,.7,.3,1) forwards}
+@keyframes tick{to{stroke-dashoffset:0}}
+.again{margin-top:36px;min-height:56px;padding:0 26px;border:2px solid var(--ink);background:#fff;font-weight:700;font-size:1.125rem;cursor:pointer}
+.again:hover{background:var(--ink);color:#fff}
+
+/* ---------- מסך האישור של דניאל ---------- */
+.review{display:grid;gap:26px}
+.review h2{font-size:clamp(1.9rem,3vw,2.6rem)}
+.review .txt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1.25rem;line-height:1.55}
+.review .who{color:var(--muted)}
+.review .files li{grid-template-columns:minmax(0,1fr)}
+.review .files a{display:block;padding:14px 18px;font-weight:700;unicode-bidi:plaintext;text-align:right;overflow-wrap:anywhere}
+.state{font-weight:800;font-size:1.375rem;color:var(--dt,var(--dc))}
+
+/* ---------- טלפון וטאבלט ---------- */
+@media (max-width:1000px){
+  .u{display:block}
+  .u-side{position:relative;height:auto;min-height:0}
+  .u-side{min-height:330px}
+  .u-brand{margin:16px 20px 0}
+  .u-brand img{height:76px}
+  .u-say{padding:24px 20px 26px}
+  .u-say h1,.u-say h1.long{font-size:clamp(2.1rem,9.4vw,3.4rem)}
+  .u-bar{height:6px;width:120px;margin:14px 0 12px}
+  .u-say p{font-size:1.0625rem}
+  .u-side .pp{display:none}
+  .u-main{padding:32px 20px 28px;display:block}
+  .done .u-side{min-height:270px}
+}
+@media (max-width:560px){
+  .q{font-size:1.375rem}
+  .u-form{gap:32px}
+  .depts-pick{gap:7px}
+  .depts-pick span{padding:6px 11px;font-size:1rem;gap:7px}
+  .two{grid-template-columns:1fr}
+  .adds button{flex-direction:column;gap:4px;min-height:78px}
+}
+@media (min-width:1001px) and (max-height:980px){
+  .u-main{padding-block:32px 20px}
+  .u-form{gap:26px}
+  .q{margin-bottom:12px}
+  .hint,.err{margin-top:8px}
+  textarea.in{min-height:112px}
+  .send{min-height:62px}
+  .u-foot{margin-top:18px}
+}
+@media (prefers-reduced-motion:reduce){
+  .u *,.u *::before,.u *::after{transition:none!important;animation:none!important}
+  .thanks .tick path{stroke-dashoffset:0}
+}
+</style>
+</head>
+<body>
+<nav aria-label="קישורי דילוג"><a class="skip" href="#main">דילוג לטופס</a></nav>
+<div class="u">
+  <header class="u-side">
+    <video class="m on" id="drone" muted loop playsinline preload="none" poster="m/drone.jpg" aria-hidden="true"></video>
+    <img class="m" id="ph" alt="" decoding="async">
+    <a class="u-brand" href="index.html"><img src="logo/main.png" alt="קאנטרי קהילתי בארבור. לדף הבית של האתר" width="360" height="360"></a>
+    <button class="pp" type="button" id="pp" aria-label="עצירת הסרטון" hidden>
+      <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" fill="currentColor"/><rect x="9.5" y="2" width="3.5" height="12" fill="currentColor"/></svg>
+      <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg></button>
+    <div class="u-say">
+      <h1 id="h1">מה חדש אצלכם?</h1>
+      <div class="u-bar" aria-hidden="true"></div>
+      <p id="sub">כתבו מה לעדכן באתר, צרפו מה שצריך ושלחו.</p>
+    </div>
+  </header>
+
+  <main class="u-main" id="main">
+    <form class="u-form" id="f" novalidate>
+      <fieldset class="lockable" id="q-dept" aria-describedby="e-dept">
+        <legend class="q">לאיזו מחלקה העדכון?</legend>
+        <div class="depts-pick" id="picks"><label class="t-pool"><input type="radio" name="dept" value="pool"><span><i></i>הבריכה</span></label><label class="t-swim"><input type="radio" name="dept" value="swim"><span><i></i>בית הספר למקצועות המים</span></label><label class="t-tots"><input type="radio" name="dept" value="tots"><span><i></i>מרכז הגיל הרך</span></label><label class="t-dance"><input type="radio" name="dept" value="dance"><span><i></i>האקדמיה למחול</span></label><label class="t-youth"><input type="radio" name="dept" value="youth"><span><i></i>מרכז הנוער</span></label><label class="t-sport"><input type="radio" name="dept" value="sport"><span><i></i>מרכז הספורט</span></label><label class="t-pilates"><input type="radio" name="dept" value="pilates"><span><i></i>פילאטיס מכשירים</span></label><label class="t-music"><input type="radio" name="dept" value="music"><span><i></i>הקונסרבטוריון</span></label><label class="t-culture"><input type="radio" name="dept" value="culture"><span><i></i>מרכז התרבות</span></label><label class="t-library"><input type="radio" name="dept" value="library"><span><i></i>הספרייה</span></label><label class="t-enrich"><input type="radio" name="dept" value="enrich"><span><i></i>חוגי העשרה</span></label><label class="t-together"><input type="radio" name="dept" value="together"><span><i></i>ביחד בבארבור</span></label><label class="t-groups"><input type="radio" name="dept" value="groups"><span><i></i>קבוצות בקהילה</span></label><label class="u-t-general"><input type="radio" name="dept" value="general"><span><i></i>כללי</span></label></div>
+        <button type="button" class="link" id="swap" hidden>מחלקה אחרת</button>
+        <p class="err" id="e-dept" hidden>בחרו מחלקה.</p>
+      </fieldset>
+
+      <div class="lockable">
+        <label class="q" for="text">מה לעדכן?</label>
+        <div class="compose" id="compose">
+          <textarea class="in" id="text" name="text" maxlength="20000" aria-describedby="h-add e-text" placeholder="למשל: השיעור של יום שלישי עובר לשעה 19:30, החל מהשבוע הבא."></textarea>
+          <div class="adds" role="group" aria-label="צירוף לעדכון">
+            <button type="button" data-add="image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15"/><circle cx="8" cy="10" r="1.8"/><path d="M3 18l6-5 3.5 3 4-4.500 5 5"/></svg>תמונה</button>
+            <button type="button" data-add="video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.500" y="4.500" width="19" height="15"/><path d="M10 8.800v6.400l5.400-3.200z" fill="currentColor" stroke-linejoin="round"/></svg>סרטון</button>
+            <button type="button" data-add="any"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 2.500h9.500l4.500 4.500v14.500H5z"/><path d="M14 2.500V7.500h5M8.500 12.500h7M8.500 16.500h7"/></svg>קובץ</button>
+          </div>
+          <div class="drop-note" aria-hidden="true">משחררים כאן, וזה מצורף</div>
+        </div>
+        <ul class="files" id="files" aria-label="מה שצירפתם"></ul>
+        <p class="hint" id="h-add">כל פורמט מתאים: וורד, <span class="ltr">PDF</span>, מצגת ועוד. <span class="mouse">אפשר גם לגרור לכאן קבצים.</span></p>
+        <p class="err" id="e-text" role="alert" hidden></p>
+        <input type="file" id="pick" multiple hidden>
+      </div>
+
+      <fieldset class="lockable">
+        <legend class="q">מי שולח?</legend>
+        <div class="two">
+          <div><label for="name">שם</label><input class="in" id="name" name="name" autocomplete="name" maxlength="80" aria-describedby="e-name">
+            <p class="err" id="e-name" hidden>כתבו את השם שלכם.</p></div>
+          <div><label for="contact">טלפון או מייל לבירורים</label><input class="in" id="contact" name="contact" dir="auto" maxlength="120" aria-describedby="e-contact">
+            <p class="err" id="e-contact" hidden>כתבו טלפון או מייל מלא, כדי שנוכל לחזור אליכם.</p></div>
+        </div>
+        <button type="button" class="link" id="notme" hidden>לא אני, לנקות את הפרטים</button>
+        <div class="trap" aria-hidden="true"><label>להשאיר ריק <input name="website" id="website" tabindex="-1" autocomplete="off"></label></div>
+      </fieldset>
+
+      <div class="go">
+        <div class="fail" id="fail" role="alert" hidden>
+          <p><strong id="fail-t">השליחה לא הושלמה.</strong> מה שכתבתם וצירפתם עדיין כאן.</p>
+          <p>בדקו את החיבור לאינטרנט ולחצו שוב. לא עובד? <a id="fail-mail" href="mailto:center@countrybarbour.com">שלחו במייל</a>.</p>
+        </div>
+        <button class="send" id="send" type="submit"><span class="fill" id="fill"></span><span id="send-t">שליחת העדכון</span></button>
+        <p class="vh" id="live" role="status"></p>
+      </div>
+    </form>
+
+    <section class="thanks" id="thanks" aria-labelledby="ty" hidden>
+      <div class="tick" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="4"><path d="M5 17l8 8L27 8"/></svg></div>
+      <h2 id="ty" tabindex="-1">תודה רבה על העדכון,</h2>
+      <p>הוא יפורסם בהקדם בכפוף להגהה ואישור הדוברות.</p>
+      <button type="button" class="again" id="again">לשלוח עדכון נוסף</button>
+    </section>
+
+    <section class="review" id="review" aria-labelledby="rv" hidden>
+      <h2 id="rv" tabindex="-1">טוען את הבקשה…</h2>
+      <div id="rv-body" hidden>
+        <p class="who" id="rv-who"></p>
+        <p class="txt" id="rv-text" style="margin-top:18px"></p>
+        <ul class="files" id="rv-files" style="margin-top:22px"></ul>
+      </div>
+      <button type="button" class="send" id="rv-ok" hidden><span>אישור הבקשה</span></button>
+      <p class="state" id="rv-state" role="status"></p>
+    </section>
+
+    <footer class="u-foot"><a href="accessibility.html">הצהרת נגישות</a><a href="index.html">לאתר בארבור</a></footer>
+  </main>
+</div>
+<script>
+(function () {
+  'use strict';
+  var CFG = {"endpoint": "https://script.google.com/macros/s/AKfycbzBdEMjddmFWbMrm08I-Ef3Clvwr8b3LXa7JKZfu1CF4SvKJkNckWDLjxDri3JNFU2_/exec", "demo": false, "mail": "center@countrybarbour.com", "depts": {"pool": {"name": "הבריכה", "b": "בבריכה", "img": "pool-outdoor", "pos": "50% 60%"}, "swim": {"name": "בית הספר למקצועות המים", "b": "בבית הספר למקצועות המים", "img": "swim-smile", "pos": "50% 10%"}, "tots": {"name": "מרכז הגיל הרך", "b": "במרכז הגיל הרך", "img": "ballpit", "pos": "50% 40%"}, "dance": {"name": "האקדמיה למחול", "b": "באקדמיה למחול", "img": "dance", "pos": "50% 35%"}, "youth": {"name": "מרכז הנוער", "b": "במרכז הנוער", "img": "youth", "pos": "50% 60%"}, "sport": {"name": "מרכז הספורט", "b": "במרכז הספורט", "img": "fitness-class", "pos": "50% 40%"}, "pilates": {"name": "פילאטיס מכשירים", "b": "בפילאטיס מכשירים", "img": "pilates-studio", "pos": "50% 60%"}, "music": {"name": "הקונסרבטוריון", "b": "בקונסרבטוריון", "img": "guitar-boy", "pos": "50% 40%"}, "culture": {"name": "מרכז התרבות", "b": "במרכז התרבות", "img": "auditorium", "pos": "50% 45%"}, "library": {"name": "הספרייה", "b": "בספרייה", "img": "library", "pos": "50% 45%"}, "enrich": {"name": "חוגי העשרה", "b": "בחוגי העשרה", "img": "enrich", "pos": "50% 45%"}, "together": {"name": "ביחד בבארבור", "b": "ביחד בבארבור", "img": "together", "pos": "50% 40%"}, "groups": {"name": "קבוצות בקהילה", "b": "בקבוצות בקהילה", "img": "deck-day", "pos": "50% 68%"}, "general": {"name": "כללי", "b": "בבארבור", "img": "deck-event", "pos": "70% 50%"}}};
+  var MAXF = 20, MAXB = 2 * 1024 * 1024 * 1024;
+  var $ = function (id) { return document.getElementById(id); };
+  var body = document.body, form = $('f'), list = $('files'), pick = $('pick');
+  var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var files = [], busy = false, seq = 0;
+  var ls = { get: function (k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+             set: function (k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+
+  /* ---------- הצד המצולם: הסרטון, ואחרי בחירה הצילום והצבע של המחלקה ---------- */
+  var drone = $('drone'), ph = $('ph'), pp = $('pp'), side = document.querySelector('.u-side'), deptCls = '';
+  var wide = window.matchMedia('(min-width:1001px)');
+  function droneOn(on) {
+    if (on) { if (!drone.src) drone.src = 'm/drone.mp4'; var p = drone.play(); if (p && p.catch) p.catch(function () { side.classList.add('paused'); }); }
+    else drone.pause();
+    side.classList.toggle('paused', !on);
+    pp.setAttribute('aria-label', on ? 'עצירת הסרטון' : 'הפעלת הסרטון');
+  }
+  pp.addEventListener('click', function () { droneOn(drone.paused); });
+  function paint(k) {
+    var d = CFG.depts[k];
+    if (deptCls) body.classList.remove(deptCls);
+    deptCls = d ? (k === 'general' ? 'u-t-general' : 't-' + k) : '';
+    if (deptCls) body.classList.add(deptCls);
+    body.classList.toggle('picked', !!d);
+    var t = d ? 'מה חדש ' + d.b + '?' : 'מה חדש אצלכם?';
+    $('h1').textContent = t; $('h1').classList.toggle('long', t.length > 22);
+    if (d) {
+      var im = new Image();
+      im.onload = function () { if (current() !== k && !body.classList.contains('rv')) return; ph.src = im.src; ph.style.objectPosition = d.pos || ''; ph.classList.add('on'); drone.classList.remove('on'); drone.pause(); };
+      im.src = 'm/' + d.img + '.jpg'; pp.hidden = true;
+    } else {
+      ph.classList.remove('on'); drone.classList.add('on');
+      pp.hidden = !wide.matches || RM; if (!pp.hidden) droneOn(true);
+    }
+  }
+  function current() { var r = form.querySelector('input[name=dept]:checked'); return r ? r.value : ''; }
+  $('picks').addEventListener('change', function () { paint(current()); err('dept', false); });
+  /* בטלפון: אחרי הבחירה נשארת רק המחלקה שנבחרה, והטופס מתקצר */
+  var phone = window.matchMedia('(max-width:760px)');
+  function fold(on) { on = on && phone.matches && !!current(); $('picks').classList.toggle('one', on); $('swap').hidden = !on; }
+  $('picks').addEventListener('click', function (e) { if (e.target.name === 'dept' && e.detail) setTimeout(function () { fold(true); }, 260); });
+  $('swap').addEventListener('click', function () { fold(false); form.querySelector('input[name=dept]:checked').focus({ preventScroll: true }); });
+
+  /* ---------- צירוף ---------- */
+  var ACC = { image: 'image/*', video: 'video/*', any: '' };
+  document.querySelectorAll('[data-add]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var a = ACC[b.dataset.add]; if (a) pick.accept = a; else pick.removeAttribute('accept');
+      pick.click();
+    });
+  });
+  pick.addEventListener('change', function () { add(pick.files); pick.value = ''; });
+  function size(n) { return n >= 1073741824 ? (n / 1073741824).toFixed(1) + ' ג״ב' : n >= 1048576 ? (n / 1048576).toFixed(n < 10485760 ? 1 : 0) + ' מ״ב' : Math.max(1, Math.round(n / 1024)) + ' ק״ב'; }
+  function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
+  function add(fl) {
+    if (busy) return;
+    var msg = '';
+    Array.prototype.forEach.call(fl, function (f) {
+      if (!f.size) { msg = 'הקובץ "' + f.name + '" ריק ולא צורף. אם זו תיקייה, צרפו את הקבצים שבתוכה.'; return; }
+      if (f.size > MAXB) { msg = 'הקובץ "' + f.name + '" גדול מ־2 ג״ב ולא צורף.'; return; }
+      if (files.length >= MAXF) { msg = 'אפשר לצרף עד ' + MAXF + ' קבצים בבקשה אחת.'; return; }
+      if (files.some(function (o) { return o.f.name === f.name && o.f.size === f.size && o.f.lastModified === f.lastModified; })) return;
+      var o = { f: f, id: ++seq, sent: 0, key: '' }; files.push(o); row(o);
+    });
+    err('text', !!msg, msg);
+    $('live').textContent = files.length ? 'מצורפים ' + files.length + ' קבצים' : '';
+  }
+  function row(o) {
+    var li = el('li'), th = el('div', 'th'), ext = (o.f.name.split('.').pop() || '').slice(0, 5).toUpperCase();
+    if (ext === o.f.name.toUpperCase()) ext = '';
+    th.textContent = ext; th.setAttribute('aria-hidden', 'true');
+    if (/^(image|video)\//.test(o.f.type)) {
+      var v = o.f.type[0] === 'v', m = document.createElement(v ? 'video' : 'img'); o.url = URL.createObjectURL(o.f);
+      if (v) { m.muted = true; m.preload = 'metadata'; m.playsInline = true; m.src = o.url + '#t=0.1'; } else { m.alt = ''; m.src = o.url; }
+      m.onerror = function () { m.remove(); if (!th.textContent) th.textContent = ext; };
+      m[v ? 'onloadeddata' : 'onload'] = function () { th.textContent = ''; th.appendChild(m); };
+    }
+    var tx = el('div'), rm = el('button'); rm.type = 'button'; rm.setAttribute('aria-label', 'הסרת ' + o.f.name);
+    rm.innerHTML = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg>';
+    rm.addEventListener('click', function () {
+      if (busy) return;
+      files = files.filter(function (x) { return x !== o; }); if (o.url) URL.revokeObjectURL(o.url);
+      li.remove(); $('live').textContent = 'הקובץ הוסר'; $('text').focus({ preventScroll: true });
+    });
+    tx.appendChild(el('span', 'nm', o.f.name)); tx.appendChild(el('span', 'sz', size(o.f.size)));
+    o.bar = el('div', 'p'); li.append(th, tx, rm, o.bar); list.appendChild(li);
+  }
+  /* גרירה לכל מקום בעמוד, והדבקת תמונה */
+  var depth = 0;
+  function hasF(e) { return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types, 'Files') > -1 && !form.hidden; }
+  addEventListener('dragenter', function (e) { if (hasF(e)) { e.preventDefault(); depth++; body.classList.add('dragging'); } });
+  addEventListener('dragover', function (e) { if (hasF(e)) e.preventDefault(); });
+  addEventListener('dragleave', function (e) { if (hasF(e) && --depth <= 0) { depth = 0; body.classList.remove('dragging'); } });
+  addEventListener('drop', function (e) { depth = 0; body.classList.remove('dragging'); if (hasF(e)) { e.preventDefault(); add(e.dataTransfer.files); } });
+  addEventListener('paste', function (e) { var c = e.clipboardData; if (!form.hidden && c && c.files && c.files.length && !c.getData('text/plain')) { e.preventDefault(); add(c.files); } });
+
+  /* ---------- בדיקת השדות ---------- */
+  function err(k, on, msg) {
+    var p = $('e-' + k), i = $(k); if (msg) p.textContent = msg; p.hidden = !on;
+    if (i && i.classList.contains('in')) { if (on && k !== 'text' || on && !msg) i.setAttribute('aria-invalid', 'true'); else i.removeAttribute('aria-invalid'); }
+  }
+  function okContact(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) || v.replace(/\D/g, '').length >= 9; }
+  var val = function (id) { return $(id).value.trim(); };
+  function check() {
+    var bad = [];
+    function t(k, isBad, focus, msg) { err(k, isBad, msg); if (isBad) bad.push(focus); }
+    t('dept', !current(), form.querySelector('input[name=dept]'));
+    t('text', !val('text') && !files.length, $('text'), 'כתבו מה לעדכן, או צרפו קובץ.');
+    if (!val('text') && !files.length) $('text').setAttribute('aria-invalid', 'true');
+    t('name', !val('name'), $('name'));
+    t('contact', !okContact(val('contact')), $('contact'));
+    if (bad[0]) { bad[0].focus({ preventScroll: true }); (bad[0].closest('fieldset') || bad[0]).scrollIntoView({ block: 'center', behavior: RM ? 'auto' : 'smooth' }); }
+    return !bad.length;
+  }
+  $('text').addEventListener('input', function () { err('text', false); try { sessionStorage.setItem('upd-text', this.value); } catch (e) {} });
+  $('name').addEventListener('input', function () { err('name', false); });
+  $('contact').addEventListener('input', function () { err('contact', false); });
+
+  /* ---------- שליחה ---------- */
+  function api(o) {
+    o.origin = location.origin;
+    return fetch(CFG.endpoint, { method: 'POST', body: JSON.stringify(o), redirect: 'follow' })   /* גוף טקסט פשוט: בלי בקשת בדיקה מקדימה של הדפדפן */
+      .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw new Error(j.error || 'server'); return j; });
+  }
+  function put(url, o) {
+    return new Promise(function (ok, no) {
+      var x = new XMLHttpRequest(); x.open('PUT', url);
+      x.upload.onprogress = function (e) { o.sent = e.loaded; progress(); };
+      x.onload = function () { var r = null; try { r = JSON.parse(x.responseText); } catch (e) {}
+        if ((x.status === 200 || x.status === 201) && r && r.id) { o.sent = o.f.size; o.done = r.id; progress(); ok(); } else no(new Error('upload ' + x.status)); };
+      x.onerror = x.onabort = function () { no(new Error('network')); };
+      x.send(o.f);
+    });
+  }
+  function progress() {
+    var tot = 0, s = 0; files.forEach(function (o) { tot += o.f.size; s += Math.min(o.sent, o.f.size); o.bar.style.transform = 'scaleX(' + Math.min(1, o.sent / o.f.size) + ')'; });
+    var pc = tot ? Math.floor(s / tot * 100) : 0;
+    $('fill').style.transform = 'scaleX(' + pc / 100 + ')';
+    $('send-t').textContent = !tot ? 'שולחים…' : pc < 100 ? 'שולחים… ' + pc + '%' : 'עוד רגע…';
+  }
+  function meta(o) { return { name: o.f.name, type: o.f.type || 'application/octet-stream', size: o.f.size }; }
+  var req = null;   /* הבקשה הפתוחה. נשמרת בין ניסיונות, כדי שקובץ שכבר עלה לא יעלה שוב */
+  function upload(o, tries) {
+    if (o.done) return Promise.resolve();
+    o.sent = 0;
+    return api({ action: 'file', id: req.id, file: meta(o) }).then(function (j) { return put(j.url, o); })
+      .catch(function (e) { if (tries > 1) return new Promise(function (r) { setTimeout(r, 1500); }).then(function () { return upload(o, tries - 1); }); throw e; });
+  }
+  function lock(on) {
+    busy = on; body.classList.toggle('sending', on); $('send').setAttribute('aria-disabled', on);
+    form.querySelectorAll('.lockable input,.lockable textarea,.lockable button').forEach(function (n) { n.disabled = on; });
+    if (on) progress(); else { $('send-t').textContent = 'שליחת העדכון'; $('fill').style.transform = ''; }
+  }
+  addEventListener('beforeunload', function (e) { if (busy) { e.preventDefault(); e.returnValue = ''; } });
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    if (busy || !check()) return;
+    var data = { dept: current(), text: val('text'), name: val('name'), contact: val('contact'), website: $('website').value };
+    $('fail').hidden = true; lock(true); $('live').textContent = 'שולחים את העדכון';
+    var run = CFG.demo ? demo() : (req ? Promise.resolve() : api(Object.assign({ action: 'start' }, data)).then(function (j) { req = { id: j.id }; }))
+      .then(function () { return files.reduce(function (p, o) { return p.then(function () { return upload(o, 3); }); }, Promise.resolve()); })
+      .then(function () { return api(Object.assign({ action: 'finish', id: req.id, files: files.map(function (o) { return { id: o.done, size: o.f.size }; }) }, data)); });
+    run.then(function () {
+      lock(false); req = null;
+      ls.set('upd-me', { name: data.name, contact: data.contact, dept: data.dept });
+      try { sessionStorage.removeItem('upd-text'); } catch (e) {}
+      form.hidden = true; $('thanks').hidden = false; body.classList.add('done');
+      $('h1').textContent = data.dept === 'general' ? 'בארבור' : CFG.depts[data.dept].name; $('sub').hidden = true;
+      $('ty').focus({ preventScroll: true }); scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' });
+    }).catch(function (e) {
+      if (window.console) console.warn('update form:', e && e.message);
+      if (e && e.message === 'gone') { req = null; files.forEach(function (o) { o.done = ''; }); }
+      lock(false); files.forEach(function (o) { if (!o.done) { o.sent = 0; o.bar.style.transform = ''; } });
+      $('fail-mail').href = 'mailto:' + CFG.mail + '?subject=' + encodeURIComponent('עדכון לאתר: ' + CFG.depts[data.dept].name) + '&body=' + encodeURIComponent(data.text.slice(0, 1500) + '\n\n' + data.name + '\n' + data.contact);
+      $('fail').hidden = false; $('fail').scrollIntoView({ block: 'nearest' });
+    });
+  });
+  function demo() { return new Promise(function (ok) { var n = 0, t = setInterval(function () { n += .07; files.forEach(function (o) { o.sent = Math.min(1, n) * o.f.size; }); progress(); if (n >= 1.15) { clearInterval(t); ok(); } }, 110); }); }
+
+  $('again').addEventListener('click', function () {
+    files.forEach(function (o) { if (o.url) URL.revokeObjectURL(o.url); }); files = []; list.textContent = ''; $('text').value = '';
+    $('thanks').hidden = true; form.hidden = false; $('sub').hidden = false; body.classList.remove('done'); known(); $('text').focus();
+  });
+
+  /* מי ששלח פעם אחת לא צריך להקליד שוב את הפרטים. נשמר רק בדפדפן שלו */
+  function known() {
+    var me = ls.get('upd-me'); $('notme').hidden = !me; if (!me) return;
+    $('name').value = me.name || ''; $('contact').value = me.contact || '';
+    var r = form.querySelector('input[name=dept][value="' + String(me.dept).replace(/[^a-z]/g, '') + '"]'); if (r) { r.checked = true; paint(me.dept); fold(true); }
+  }
+  $('notme').addEventListener('click', function () {
+    ls.set('upd-me', null); $('name').value = $('contact').value = ''; this.hidden = true;
+    var r = form.querySelector('input[name=dept]:checked'); if (r) r.checked = false; fold(false); paint(''); $('name').focus();
+  });
+
+  /* ---------- מסך האישור: נפתח רק מהקישור שבמייל לדניאל ---------- */
+  function review(tok) {
+    var p = tok.split('.'), id = p[0], key = p[1];
+    form.hidden = true; $('review').hidden = false; body.classList.add('rv'); $('sub').textContent = 'בקשת עדכון שממתינה לאישור.';
+    api({ action: 'get', id: id, key: key }).then(function (r) {
+      paint(r.dept); $('h1').textContent = CFG.depts[r.dept] ? CFG.depts[r.dept].name : r.deptName; $('h1').classList.add('long');
+      $('rv').textContent = 'עדכון מ' + r.name; $('rv-who').textContent = r.when + ', לבירורים: ';
+      var a = el('a', 'ltr', r.contact); a.href = r.contact.indexOf('@') > 0 ? 'mailto:' + r.contact : 'tel:' + r.contact.replace(/[^\d+]/g, ''); $('rv-who').appendChild(a);
+      $('rv-text').textContent = r.text || 'בלי טקסט, רק קבצים.';
+      r.files.forEach(function (f) { var li = el('li'), l = el('a', '', f.name); l.href = f.url; l.target = '_blank'; l.rel = 'noopener'; li.appendChild(l); $('rv-files').appendChild(li); });
+      $('rv-body').hidden = false; state(r);
+    }).catch(function () { $('rv').textContent = 'הבקשה לא נמצאה'; $('rv-state').textContent = 'פתחו שוב את הקישור מהמייל. הבקשות כולן נמצאות גם בגיליון.'; });
+    function state(r) { $('rv-ok').hidden = !!r.approved; $('rv-state').textContent = r.approved ? 'הבקשה אושרה ב־' + r.approved : ''; $('sub').textContent = r.approved ? 'הבקשה אושרה.' : 'בקשת עדכון שממתינה לאישור.'; }
+    $('rv-ok').addEventListener('click', function () {
+      var b = this; if (b.disabled) return; b.disabled = true;
+      api({ action: 'approve', id: id, key: key }).then(state).catch(function () { $('rv-state').textContent = 'האישור לא נשמר. נסו שוב.'; }).then(function () { b.disabled = false; });
+    });
+  }
+
+  var h = /^#ok=([\w-]+\.[\w]+)$/.exec(location.hash);
+  if (h) { paint(''); review(h[1]); }
+  else { paint(''); known(); try { $('text').value = sessionStorage.getItem('upd-text') || ''; } catch (e) {} }
+  wide.addEventListener && wide.addEventListener('change', function () { if (!body.classList.contains('picked')) paint(''); });
+})();
+
+</script>
+</body>
+</html>
