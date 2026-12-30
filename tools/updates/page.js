@@ -139,7 +139,7 @@
     var tot = 0, s = 0; files.forEach(function (o) { tot += o.f.size; s += Math.min(o.sent, o.f.size); o.bar.style.transform = 'scaleX(' + Math.min(1, o.sent / o.f.size) + ')'; });
     var pc = tot ? Math.floor(s / tot * 100) : 0;
     $('fill').style.transform = 'scaleX(' + pc / 100 + ')';
-    $('send-t').textContent = !tot ? 'שולחים…' : pc < 100 ? 'שולחים… ' + pc + '%' : 'עוד רגע…';
+    $('send-t').textContent = !pc ? 'שולחים…' : pc < 100 ? 'שולחים… ' + pc + '%' : 'עוד רגע…';
   }
   function meta(o) { return { name: o.f.name, type: o.f.type || 'application/octet-stream', size: o.f.size }; }
   var req = null;   /* הבקשה הפתוחה. נשמרת בין ניסיונות, כדי שקובץ שכבר עלה לא יעלה שוב */
@@ -216,6 +216,7 @@
     });
   }
 
+  addEventListener('hashchange', function () { if (/^#ok=/.test(location.hash)) location.reload(); });
   var h = /^#ok=([\w-]+\.[\w]+)$/.exec(location.hash);
   if (h) { paint(''); review(h[1]); }
   else { paint(''); known(); try { $('text').value = sessionStorage.getItem('upd-text') || ''; } catch (e) {} }

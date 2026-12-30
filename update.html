@@ -138,9 +138,9 @@ textarea.in{min-height:148px;resize:vertical;font-size:1.1875rem;line-height:1.5
   .u{display:block}
   .u-side{position:relative;height:auto;min-height:0}
   .u-side{min-height:330px}
-  .u-brand{margin:16px 20px 0}
+  .u-brand{margin:16px max(20px,calc(50% - 340px)) 0}
   .u-brand img{height:76px}
-  .u-say{padding:24px 20px 26px}
+  .u-say{padding:24px max(20px,calc(50% - 340px)) 26px}
   .u-say h1,.u-say h1.long{font-size:clamp(2.1rem,9.4vw,3.4rem)}
   .u-bar{height:6px;width:120px;margin:14px 0 12px}
   .u-say p{font-size:1.0625rem}
@@ -399,7 +399,7 @@ textarea.in{min-height:148px;resize:vertical;font-size:1.1875rem;line-height:1.5
     var tot = 0, s = 0; files.forEach(function (o) { tot += o.f.size; s += Math.min(o.sent, o.f.size); o.bar.style.transform = 'scaleX(' + Math.min(1, o.sent / o.f.size) + ')'; });
     var pc = tot ? Math.floor(s / tot * 100) : 0;
     $('fill').style.transform = 'scaleX(' + pc / 100 + ')';
-    $('send-t').textContent = !tot ? 'שולחים…' : pc < 100 ? 'שולחים… ' + pc + '%' : 'עוד רגע…';
+    $('send-t').textContent = !pc ? 'שולחים…' : pc < 100 ? 'שולחים… ' + pc + '%' : 'עוד רגע…';
   }
   function meta(o) { return { name: o.f.name, type: o.f.type || 'application/octet-stream', size: o.f.size }; }
   var req = null;   /* הבקשה הפתוחה. נשמרת בין ניסיונות, כדי שקובץ שכבר עלה לא יעלה שוב */
@@ -476,6 +476,7 @@ textarea.in{min-height:148px;resize:vertical;font-size:1.1875rem;line-height:1.5
     });
   }
 
+  addEventListener('hashchange', function () { if (/^#ok=/.test(location.hash)) location.reload(); });
   var h = /^#ok=([\w-]+\.[\w]+)$/.exec(location.hash);
   if (h) { paint(''); review(h[1]); }
   else { paint(''); known(); try { $('text').value = sessionStorage.getItem('upd-text') || ''; } catch (e) {} }
