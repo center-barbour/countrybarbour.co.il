@@ -1,4 +1,4 @@
-"""בדיקת נעילת העיצוב (design-lock-v2, נעילה 16.11.2026, עדכון 17.12.2026).
+"""בדיקת נעילת העיצוב (design-lock-v3, נעילה 16.11.2026, עדכונים 17.12.2026 ו־30.12.2026).
 רצה לפני כל בנייה. אם אחד מסממני העיצוב הנעול השתנה, הבנייה נכשלת והאתר לא מתעדכן.
 שינוי מכוון בעיצוב הנעול: רק באישור מפורש של דניאל, ואז מעדכנים גם את הבדיקה הזו ואת DESIGN-LOCK.md.
 """
@@ -40,6 +40,12 @@ for sel, name in (('.marq', 'פס המחלקות הנע'), ('.scrolled .top', '�
                   ('.look-c', 'עיצוב הפתיחה המלאה'), ('prefers-reduced-motion', 'כיבוי תנועה למי שביקש')):
     need(sel in css, f'{name} ({sel}) הוסר מ-site.css')
 need('Heebo' in css, 'הגופן Heebo הוסר')
+
+# 5. העמוד המורחב של בית הספר למקצועות המים (30.12.2026): סדר החלקים ורכיבי העיצוב שלו
+SWIM = ['tracks', 'private', 'compete', 'artistic', 'adults', 'camps', 'adapted', 'team', 'faq', 'talk']
+need([s['id'] for d in S['depts'] if d['k'] == 'swim' for s in d.get('sections', [])] == SWIM, 'סדר החלקים בעמוד מקצועות המים השתנה')
+for sel in ('.x-track', '.x-tt', '.x-two', '.x-full', '.x-cols', '.x-faq>div'):
+    need(sel + '{' in css, f'רכיב של העמוד המורחב ({sel}) הוסר מ-site.css')
 
 if bad:
     print('נעילת העיצוב נפרצה:'); [print(' -', b) for b in bad]; sys.exit(1)
