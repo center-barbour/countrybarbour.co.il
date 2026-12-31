@@ -8,7 +8,7 @@
  */
 var ORIGINS = ['https://countrybarbour.co.il', 'https://www.countrybarbour.co.il'];
 var PAGE = 'https://countrybarbour.co.il/update.html';
-var DEPTS = { pool: 'הבריכה', swim: 'בית הספר למקצועות המים', tots: 'מרכז הגיל הרך', dance: 'האקדמיה למחול', youth: 'מרכז הנוער',
+var DEPTS = { pool: 'הבריכה', swim: 'בית הספר למקצועות המים', tots: 'מרכז הגיל הרך', dance: 'המרכז למחול', youth: 'מרכז הנוער',
   sport: 'מרכז הספורט', pilates: 'פילאטיס מכשירים', music: 'הקונסרבטוריון', culture: 'מרכז התרבות', library: 'הספרייה',
   enrich: 'חוגי העשרה', together: 'ביחד בבארבור', groups: 'קבוצות בקהילה', general: 'כללי' };
 var HEAD = ['התקבל', 'מחלקה', 'שם', 'תפקיד', 'לבירורים', 'העדכון', 'קבצים', 'תיקייה', 'מצב', 'אושר', 'מזהה'];
